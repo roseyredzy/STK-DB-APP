@@ -1,0 +1,36 @@
+CREATE TABLE booking (
+	booking_id INT(11) PRIMARY KEY NOT NULL,
+    vehicle_id INT(11) NOT NULL,
+    renter_id INT(11) NOT NULL,
+    rental_start_date DATE NOT NULL,
+    rental_end_date DATE,
+    purpose ENUM('Business', 'Travel', 'Moving', 'Chauffeuring', 'Learning') NOT NULL,
+    rental_cost DECIMAL(10,2) NOT NULL,
+    FOREIGN KEY (vehicle_id) REFERENCES vehicle(vehicle_id),
+    FOREIGN KEY (renter_id) REFERENCES renter(renter_id)
+);
+
+CREATE VIEW Business AS
+SELECT *
+FROM booking
+WHERE purpose = 'Business';
+
+CREATE VIEW Travel AS
+SELECT *
+FROM booking
+WHERE purpose = 'Travel';
+
+CREATE VIEW Moving AS
+SELECT *
+FROM booking
+WHERE purpose = 'Moving';
+
+CREATE VIEW Chauffering AS
+SELECT *
+FROM booking
+WHERE purpose = 'Chauffering';
+
+CREATE VIEW Learning AS
+SELECT *
+FROM booking
+WHERE purpose = 'Learning';
