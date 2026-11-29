@@ -1,0 +1,6 @@
+# run these:
+
+javac -d out src/*.java
+java -cp "out;mysql-connector-j-26.10.0.jar" Main
+
+# on non-windows replace semicolon with colon (hi ashana)
