@@ -1,4 +1,18 @@
-CREATE TABLE booking (
+CREATE DATABASE IF NOT EXISTS `dbrental`;
+USE `dbrental`;
+
+-- VEHICLE TABLE
+CREATE TABLE IF NOT EXISTS vehicle (
+    vehicle_id INT(11) PRIMARY KEY NOT NULL,
+    vehicle_type ENUM('Four-Seater', 'Six-Seater', 'Van') NOT NULL,
+    capacity INT(11) NOT NULL,
+    license_plate CHAR(7) UNIQUE NOT NULL,
+    vehicle_status ENUM('Booked', 'Available', 'Decommissioned', 'Under Maintenance') NOT NULL,
+    rate DECIMAL(10,2) NOT NULL
+);
+
+-- BOOKING TABLE
+CREATE TABLE IF NOT EXISTS booking (
 	booking_id INT(11) PRIMARY KEY NOT NULL,
     vehicle_id INT(11) NOT NULL,
     renter_id INT(11) NOT NULL,
@@ -10,6 +24,7 @@ CREATE TABLE booking (
     FOREIGN KEY (renter_id) REFERENCES renter(renter_id)
 );
 
+/*
 CREATE VIEW Business AS
 SELECT *
 FROM booking
@@ -34,3 +49,4 @@ CREATE VIEW Learning AS
 SELECT *
 FROM booking
 WHERE purpose = 'Learning';
+*/
