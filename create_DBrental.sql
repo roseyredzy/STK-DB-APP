@@ -26,6 +26,18 @@ CREATE TABLE IF NOT EXISTS booking (
     FOREIGN KEY (renter_id) REFERENCES renter(renter_id)
 );
 
+-- MAINTENANCE TABLE
+DROP TABLE IF EXISTS `maintenance`;
+CREATE TABLE IF NOT EXISTS maintenance (
+	log_id INT(11) AUTO_INCREMENT PRIMARY KEY NOT NULL,
+    vehicle_id INT(11) NOT NULL,
+    maintenance_date DATE NOT NULL,
+    next_maintenance DATE,
+    maintenance_type ENUM('Preventative', 'Corrective', 'Predictive') NOT NULL,
+    cost DECIMAL(10,2) NOT NULL,
+    FOREIGN KEY (vehicle_id) REFERENCES vehicle(vehicle_id)
+);
+
 /*
 CREATE VIEW Business AS
 SELECT *

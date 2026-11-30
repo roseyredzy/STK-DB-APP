@@ -7,13 +7,16 @@ public class Main {
         // Queriers
         VehicleQueries vQuery = new VehicleQueries();
         BookingQueries bQuery = new BookingQueries();
+        MaintenanceQueries mQuery = new MaintenanceQueries();
 
         // Views
         MainView mainMenu = new MainView();
         VehicleMenu vView = new VehicleMenu();
+        MaintenanceMenu mView = new MaintenanceMenu();
 
         // Controllers
         VehicleController vc = new VehicleController(vQuery, vView);
+        MaintenanceController mc = new MaintenanceController(mQuery, mView);
 
         boolean running = true;
         while (running) {
@@ -21,6 +24,9 @@ public class Main {
             switch (choice) {
                 case 1:
                     vc.run();
+                    break;
+                case 2:
+                    mc.run();
                     break;
                 case 0:
                     running = false;
