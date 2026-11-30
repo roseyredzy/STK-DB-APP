@@ -66,4 +66,40 @@ public class BookingQueries {
             }
         }   
     }
+
+    public boolean delete(int id) throws SQLException {
+        String query =
+            "DELETE FROM booking" +
+            "WHERE booking_id=?";
+        
+        try (
+            Connection c = getConnection();
+            PreparedStatement s = c.prepareStatement(query);
+        ) {
+            s.setInt(1, id);
+            return s.executeUpdate() > 0;
+        }
+    }
+
+    public boolean update(Booking booking) throws SQLException {
+        String query = 
+            "UPDATE FROM booking" +
+            " SET vehicle_id=?, renter_id=?, rental_state_date=?, rental_end_date=?, purpose=?, rental_cost=?" +
+            " WHERE booking_id=?";
+        
+        try (
+            Connection c = getConnection();
+            PreparedStatement s = c.prepareStatement(query);
+        ) {
+            s.setInt(1, booking.get_vehicle());
+            s.setInt(2, booking.get_renter());
+            s.setDate(3, booking.get_start());
+            s.setDate(4, booking.get_end());
+            s.setString(5, booking.get_purpose());
+            s.setBigDecimal(6, booking.get_cost());
+            s.setInt(7, booking.get_id());
+
+            return s.executeUpdate() > 0;
+        }
+    }
 }
