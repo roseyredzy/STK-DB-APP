@@ -17,7 +17,7 @@ public class Booking {
     private String purpose;
     private BigDecimal rental_cost;
 
-    // constructor
+    // constructors
     public Booking(int id, int vehicle, int renter, Date start, Date end, String purpose, BigDecimal cost) {
         this.booking_id = id;
         this.vehicle_id = vehicle;
@@ -28,8 +28,38 @@ public class Booking {
         this.rental_cost = cost;
     }
 
+    // no id
+    public Booking(int vehicle, int renter, Date start, Date end, String purpose, BigDecimal cost) {
+        this.vehicle_id = vehicle;
+        this.renter_id = renter;
+        this.rental_start_date = start;
+        this.rental_end_date = end;
+        this.purpose = purpose;
+        this.rental_cost = cost;
+    }
+
+    
+    // setters
     public void set_id(int id) {
         this.booking_id = id;
+    }
+    public void set_vehicle(int vehicle) {
+        this.vehicle_id = vehicle;
+    }
+    public void set_renter(int renter) {
+        this.renter_id = renter;
+    }
+    public void set_start(Date start) {
+        this.rental_start_date = start;
+    }
+    public void set_end(Date end) {
+        this.rental_end_date = end;
+    }
+    public void set_purpose(String purpose) {
+        this.purpose = purpose;
+    }
+    public void set_cost(BigDecimal cost) {
+        this.rental_cost = cost;
     }
     
     // getters
