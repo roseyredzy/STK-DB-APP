@@ -28,6 +28,8 @@ public class Booking {
         this.rental_cost = cost;
     }
 
+    
+
     public void set_id(int id) {
         this.booking_id = id;
     }
