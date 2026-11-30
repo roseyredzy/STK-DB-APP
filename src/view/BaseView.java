@@ -24,11 +24,17 @@ public abstract class BaseView {
     }
 
     public void showHeader(String title) {
-        System.out.println("\n===============================");
-        System.out.println("   " + title.toUpperCase());
-        System.out.println("===============================");
+        System.out.println("\n=========================================+-. . .");
+        System.out.println(title.toUpperCase());
+        System.out.println("=========================================+-. . .");
     }
 
+    public boolean promptConfirmation(String message) {
+        System.out.print(message + " (y/n): ");
+        String input = sc.nextLine().trim().toLowerCase();
+        return input.equals("y") || input.equals("yes");
+    }
+    
     protected int promptInt(String prompt) {
         while (true) {
             System.out.print(prompt);
@@ -74,12 +80,6 @@ public abstract class BaseView {
                 showMsg("ERROR:", "Please use YYYY-MM-DD format (Example: 2026-12-25).");
             }
         }
-    }
-
-    protected boolean promptConfirmation(String message) {
-        System.out.print(message + " (y/n): ");
-        String input = sc.nextLine().trim().toLowerCase();
-        return input.equals("y") || input.equals("yes");
     }
 
 }
