@@ -44,9 +44,9 @@ public class VehicleQueries {
     // CREATE
     public void insert(Vehicle vehicle) throws SQLException {
         String query =
-            "INSERT INTO vehicle (vehicle_id, vehicle_type, capacity, " +
+            "INSERT INTO vehicle (vehicle_type, capacity, " +
             "license_plate, vehicle_status, rate)" + 
-            " VALUES (?, ?, ?, ?, ?, ?)";
+            " VALUES (?, ?, ?, ?, ?)";
 
         /* 
         try-with-resources closes connection automatically, do it
@@ -63,7 +63,11 @@ public class VehicleQueries {
             s.setString(4, vehicle.get_license_plate());
             s.setString(5, vehicle.get_status());
             s.setBigDecimal(6, vehicle.get_rate());
-            s.executeUpdate();
+            
+            int affected_rows = s.executeUpdate();
+            if (affected_rows == 0) {
+                throw new SQLException("Inserting vehicle failed, no rows affected.");
+            }
         }
     }
 

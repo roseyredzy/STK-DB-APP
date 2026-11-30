@@ -2,8 +2,9 @@ CREATE DATABASE IF NOT EXISTS `dbrental`;
 USE `dbrental`;
 
 -- VEHICLE TABLE
+DROP TABLE IF EXISTS `vehicle`;
 CREATE TABLE IF NOT EXISTS vehicle (
-    vehicle_id INT(11) PRIMARY KEY NOT NULL,
+    vehicle_id INT(11) AUTO_INCREMENT PRIMARY KEY NOT NULL,
     vehicle_type ENUM('Four-Seater', 'Six-Seater', 'Van') NOT NULL,
     capacity INT(11) NOT NULL,
     license_plate CHAR(7) UNIQUE NOT NULL,
@@ -12,8 +13,9 @@ CREATE TABLE IF NOT EXISTS vehicle (
 );
 
 -- BOOKING TABLE
+DROP TABLE IF EXISTS `booking`;
 CREATE TABLE IF NOT EXISTS booking (
-	booking_id INT(11) PRIMARY KEY NOT NULL,
+	booking_id INT(11) AUTO_INCREMENT PRIMARY KEY NOT NULL,
     vehicle_id INT(11) NOT NULL,
     renter_id INT(11) NOT NULL,
     rental_start_date DATE NOT NULL,
