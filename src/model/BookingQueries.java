@@ -46,7 +46,7 @@ public class BookingQueries {
     }
 
     // insert booking
-    public void insert(Booking booking) throws SQLException {
+    public int insert(Booking booking) throws SQLException {
         String query = 
             "INSERT INTO booking (vehicle_id, renter_id, rental_start_date, rental_end_date, purpose, rental_cost)" +
             " VALUES (?, ?, ?, ?, ?, ?)";
@@ -74,6 +74,7 @@ public class BookingQueries {
                 if (k.next()) {
                     int key = k.getInt(1);
                     booking.set_id(key);
+                    return key;
                 } 
                 else {
                     throw new SQLException("Inserting booking failed, booking_id not generated.");

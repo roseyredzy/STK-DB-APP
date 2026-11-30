@@ -1,14 +1,12 @@
 package controller;
 
 import java.math.BigDecimal;
-import java.sql.SQLException;
 import java.sql.Date;
-import java.util.ArrayList;
+import java.sql.SQLException;
 import java.util.List;
 
 import model.Booking;
 import model.BookingQueries;
-
 import view.BookingMenu;
 
 public class BookingController {
@@ -20,12 +18,146 @@ public class BookingController {
         this.bMenu = bMenu;
     }
 
-    public void addBooking(int id, int vehicle, int renter, Date start, Date end, String purpose, BigDecimal cost) {
-        Booking new_booking = new Booking(id, vehicle, renter, start, end, purpose, cost);
+    public void run() {
+        boolean running = true;
+        while (running) {
+            int choice = bMenu.show_menu();
+            switch (choice) {
+                case 1: addBooking(); break;
+            }
+        }
+    }
+
+    public void addBooking() {
+        int vehicle = bMenu.promptVehicle();
+        int renter = bMenu.promptRenter();
+        Date start = bMenu.promptStart();
+        Date end = bMenu.promptEnd();
+        String purpose = bMenu.promptPurpose();
+        BigDecimal cost = bMenu.promptCost();
+
+        if (end.toLocalDate().isBefore(start.toLocalDate())) {
+            bMenu.showMsg("ERROR", "Start date should be before end date.");
+            return;
+        }
+        if (cost.compareTo(BigDecimal.ZERO) <= 0) {
+            bMenu.showMsg("ERROR", "Cost should be greater than zero.");
+            return;
+        }
+
+        Booking new_booking = new Booking(vehicle, renter, start, end, purpose, cost);
+
         try {
-            bQuery.insert(new_booking);
+            int pk = bQuery.insert(new_booking);
+            bMenu.showMsg("Successfully created booking! (ID: " + pk + ")");
         } catch (SQLException e) {
-            // view call hiiiiiii
+            bMenu.showMsg("ERROR", e.getMessage());
+        }
+    }
+
+    private void showBooking() {
+        int id = bMenu.promptID("view");
+        try {
+            Booking booking = bQuery.select(id);
+            if (booking != null) {
+                bMenu.displayBooking(booking);
+            } else {
+                bMenu.showMsg("ERROR", "No booking found with ID: " + id + ".");
+            }
+        } catch (SQLException e) {
+            bMenu.showMsg("ERROR", e.getMessage());
+        }
+    }
+
+    private void showAllBookings() {
+        try {
+            List<Booking> bookings = bQuery.select_all();
+            bMenu.displayAllBookings(bookings);
+        } catch (SQLException e) {
+            bMenu.showMsg("ERROR", e.getMessage());
+        }
+    }
+
+    private void updateBooking() {
+        int id = bMenu.promptID("view");
+        try {
+            Booking bOld = bQuery.select(id);
+            if (bOld == null) {
+                bMenu.showMsg("ERROR", "No booking found with ID: " + id + ".");
+                return;
+            }
+
+            bMenu.displayBooking(bOld);
+            int choice = bMenu.promptUpdateChoices();
+            switch (choice) {
+                case 1:
+                    bOld.set_vehicle(bMenu.promptVehicle());
+                    break;
+                case 2:
+                    bOld.set_renter(bMenu.promptRenter());
+                    break;
+                case 3:
+                    Date start = bMenu.promptStart();
+                    if (bOld.get_end().toLocalDate().isBefore(start)) {
+                        bMenu.showMsg("ERROR", "Start date should be before end date.");
+                        return;
+                    }
+                    bOld.set_start(start);
+                    break;
+                case 4:
+                    Date end = bMenu.promptEnd();
+                    if (end.toLocalDate().isBefore(bOld.get_start().toLocalDate())) {
+                        bMenu.showMsg("ERROR", "Start date should be before end date.");
+                        return;
+                    }
+                    bOld.set_end(end);
+                    break;
+                case 5:
+                    bOld.set_purpose(bMenu.promptPurpose());
+                    break;
+                case 6:
+                    BigDecimal cost = bMenu.promptCost();
+                    if (cost.compareTo(BigDecimal.ZERO) <= 0) {
+                        bMenu.showMsg("ERROR", "Cost should be greater than zero.");
+                        return;
+                    }
+                    bOld.set_cost(cost);
+                    break;
+                case 0:
+                    bMenu.showMsg("Update cancelled, returning to menu.");
+                    return;
+                default:
+                    bMenu.showMsg("Invalid option, returning to menu.");
+                    return;
+            }
+
+            if (bQuery.update(bOld)) {
+                bMenu.showMsg("Booking ID " + id + " updated successfully.");
+            }
+        } catch (SQLException e) {
+            bMenu.showMsg("ERROR", e.getMessage());
+        }
+    }
+
+    private void deleteBooking() {
+        int id = bMenu.promptID("delete");
+        try {
+            Booking booking = bQuery.select(id);
+            if (booking == null) {
+                bMenu.showMsg("ERROR", "No booking found with ID: " + booking);
+                return;
+            }
+
+            bMenu.displayBooking(booking);
+            if (bMenu.promptConfirmation("Are you sure you want to delete this booking?")) {
+                if (bQuery.delete(id)) {
+                    bMenu.showMsg("Booking ID " + id + " deleted.");
+                }
+            } else {
+                bMenu.showMsg("Delete cancelled.");
+            }
+        } catch (SQLException e) {
+            bMenu.showMsg("ERROR", e.getMessage());
         }
     }
 }
