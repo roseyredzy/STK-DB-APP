@@ -1,6 +1,5 @@
 package model;
 
-import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 
@@ -34,11 +33,21 @@ public class VehicleQueries {
         USER = env.getProperty("USER");
         PASSWORD = env.getProperty("PASS");
     }
-    // i recommend just copy pasting this for all the query classes tho
 
     // connects to the local db
     private Connection getConnection() throws SQLException {
         return DriverManager.getConnection(URL, USER, PASSWORD);
+    }
+
+    private Vehicle toVehicle(ResultSet rs) throws SQLException {
+        return new Vehicle(
+            rs.getInt("vehicle_id"),
+            rs.getString("vehicle_type"),
+            rs.getInt("capacity"),
+            rs.getString("license_plate"),
+            rs.getString("vehicle_status"),
+            rs.getBigDecimal("rate")
+        );
     }
 
     // CREATE
@@ -57,39 +66,100 @@ public class VehicleQueries {
             Connection c = getConnection();
             PreparedStatement s = c.prepareStatement(query)
         ) {
-            s.setInt(1, vehicle.get_id());
-            s.setString(2, vehicle.get_type());
-            s.setInt(3, vehicle.get_capacity());
-            s.setString(4, vehicle.get_license_plate());
-            s.setString(5, vehicle.get_status());
-            s.setBigDecimal(6, vehicle.get_rate());
+            s.setString(1, vehicle.get_type());
+            s.setInt(2, vehicle.get_capacity());
+            s.setString(3, vehicle.get_license_plate());
+            s.setString(4, vehicle.get_status());
+            s.setBigDecimal(5, vehicle.get_rate());
             
             int affected_rows = s.executeUpdate();
             if (affected_rows == 0) {
                 throw new SQLException("Inserting vehicle failed, no rows affected.");
             }
+
+            try (
+                ResultSet keygen = s.getGeneratedKeys()
+            ) {
+                if (keygen.next()) {
+                    int key = keygen.getInt(1);
+                    vehicle.set_id(key); 
+                } 
+                else {
+                    throw new SQLException("Inserting vehicle failed, vehicle_id not generated.");
+                }
+            }
         }
     }
 
-    /*
-    // READ
-    public List<Vehicle> select() throws SQLException {
-        
+    // READ (by id)
+    public Vehicle select(int vehicle_id) throws SQLException {
+        String query = "SELECT * FROM vehicle WHERE vehicle_id = ?";
+        try (
+            Connection c = getConnection();
+            PreparedStatement s = c.prepareStatement(query);
+        ) {
+            s.setInt(1, vehicle_id);
+            try (
+                ResultSet rs = s.executeQuery()
+            ) {
+                if(rs.next()) {
+                    return toVehicle(rs);
+                }
+            }
+        }
+        // if not found
+        return null;
     }
+
 
     // READ (all)
     public List<Vehicle> select_all() throws SQLException {
-
+        List<Vehicle> vehicles = new ArrayList<>();
+        String query = "SELECT * FROM vehicle";
+        try (
+            Connection c = getConnection();
+            PreparedStatement s = c.prepareStatement(query);
+            ResultSet rs = s.executeQuery()
+        ) {
+            while (rs.next()) {
+                vehicles.add(toVehicle(rs));
+            }
+        }
+        return vehicles;
     }
 
     // UPDATE
-    public void update() throws SQLException {
-        
+    public boolean update(Vehicle vehicle) throws SQLException {
+        String query = 
+            "UPDATE vehicle " +
+            "SET vehicle_type = ?, capacity = ?, license_plate = ?, " +
+            "vehicle_status = ?, rate = ? " +
+            "WHERE vehicle_id = ?";
+
+        try (
+            Connection c = getConnection();
+            PreparedStatement s = c.prepareStatement(query)
+        ) {
+            s.setString(1, vehicle.get_type());
+            s.setInt(2, vehicle.get_capacity());
+            s.setString(3, vehicle.get_license_plate());
+            s.setString(4, vehicle.get_status());
+            s.setBigDecimal(5, vehicle.get_rate());
+            s.setInt(6, vehicle.get_id());
+
+            return s.executeUpdate() > 0;
+        }
     }
 
     // DELETE
-    public void delete() throws SQLException {
-        
+    public boolean delete(int vehicle_id) throws SQLException {
+        String query = "DELETE FROM vehicle WHERE vehicle_id = ?";
+        try (
+            Connection c = getConnection();
+            PreparedStatement s = c.prepareStatement(query)
+        ) {
+            s.setInt(1, vehicle_id);
+            return s.executeUpdate() > 0;
+        }
     }
-    */
 }

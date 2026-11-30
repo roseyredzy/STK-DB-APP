@@ -9,6 +9,7 @@ public class BookingQueries {
     private static final String URL;
     private static final String USER;
     private static final String PASSWORD;
+
     static {
         Properties env = new Properties();
         try (FileInputStream fis = new FileInputStream(".env")) {
@@ -32,26 +33,37 @@ public class BookingQueries {
 
     public void insert(Booking booking) throws SQLException {
         String query = 
-            "INSERT INTO booking (booking_id, vehicle_id, renter_id, rental_start_date, rental_end_date, purpose, rental_cost)" +
-            " VALUES (?, ?, ?, ?, ?, ?, ?)";
+            "INSERT INTO booking (vehicle_id, renter_id, rental_start_date, rental_end_date, purpose, rental_cost)" +
+            " VALUES (?, ?, ?, ?, ?, ?)";
 
-        /* 
-        try-with-resources closes connection automatically, do it
-        + preparedstatement is cleaner than statement
-        Cuz it prevents people from just executing SQL statements via input
-        */ 
         try (
             Connection c = getConnection();
             PreparedStatement s = c.prepareStatement(query)
         ) {
-            s.setInt(1, booking.get_id());
-            s.setInt(2, booking.get_vehicle());
-            s.setInt(3, booking.get_renter());
-            s.setDate(4, booking.get_start());
-            s.setDate(5, booking.get_end());
-            s.setString(6, booking.get_purpose());
-            s.setBigDecimal(7, booking.get_cost());
+            s.setInt(1, booking.get_vehicle());
+            s.setInt(2, booking.get_renter());
+            s.setDate(3, booking.get_start());
+            s.setDate(4, booking.get_end());
+            s.setString(5, booking.get_purpose());
+            s.setBigDecimal(6, booking.get_cost());
             s.executeUpdate();
+
+            int affected_rows = s.executeUpdate();
+            if (affected_rows == 0) {
+                throw new SQLException("Inserting booking failed, no rows affected.");
+            }
+
+            try (
+                ResultSet k = s.getGeneratedKeys()
+            ) {
+                if (k.next()) {
+                    int key = k.getInt(1);
+                    booking.set_id(key);
+                } 
+                else {
+                    throw new SQLException("Inserting booking failed, booking_id not generated.");
+                }
+            }
         }   
     }
 }

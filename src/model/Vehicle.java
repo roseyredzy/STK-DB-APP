@@ -15,12 +15,11 @@ public class Vehicle {
     private String vehicle_status;
     private BigDecimal rate;
 
-    // constructor
+    // constructor w/o ID
     public Vehicle(
-        int id, String type, int capacity, 
-        String plate, String status, BigDecimal rate
+        String type, int capacity, String plate, 
+        String status, BigDecimal rate
     ) {
-        this.vehicle_id = id;
         this.vehicle_type = type;
         this.capacity = capacity;
         this.license_plate = plate;
@@ -28,6 +27,17 @@ public class Vehicle {
         this.rate = rate;
     }
 
+    // constructor for existing vehicles in DB
+    public Vehicle(
+        int id, String type, int capacity, 
+        String plate, String status, BigDecimal rate
+    ) {
+        this(type, capacity, plate, status, rate);
+        this.vehicle_id = id;
+    }
+
+    public void set_id(int id) { this.vehicle_id = id; }
+    
     // getters
     public int get_id() { return this.vehicle_id; }
     public String get_type() { return this.vehicle_type; }
