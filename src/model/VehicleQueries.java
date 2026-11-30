@@ -51,7 +51,7 @@ public class VehicleQueries {
     }
 
     // CREATE
-    public void insert(Vehicle vehicle) throws SQLException {
+    public int insert(Vehicle vehicle) throws SQLException {
         String query =
             "INSERT INTO vehicle (vehicle_type, capacity, " +
             "license_plate, vehicle_status, rate)" + 
@@ -64,7 +64,7 @@ public class VehicleQueries {
         */ 
         try (
             Connection c = getConnection();
-            PreparedStatement s = c.prepareStatement(query)
+            PreparedStatement s = c.prepareStatement(query, Statement.RETURN_GENERATED_KEYS)
         ) {
             s.setString(1, vehicle.get_type());
             s.setInt(2, vehicle.get_capacity());
@@ -83,6 +83,7 @@ public class VehicleQueries {
                 if (keygen.next()) {
                     int key = keygen.getInt(1);
                     vehicle.set_id(key); 
+                    return key;
                 } 
                 else {
                     throw new SQLException("Inserting vehicle failed, vehicle_id not generated.");

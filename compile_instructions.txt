@@ -1,6 +1,6 @@
 # run these:
 
-javac -d out src/*.java
+javac -d out -sourcepath src src\*.java src\model\*.java src\view\*.java src\controller\*.java
 java -cp "out;mysql-connector-j-26.10.0.jar" Main
 
 # on non-windows replace semicolon with colon (hi ashana) // uwu

@@ -35,8 +35,6 @@ public class Vehicle {
         this(type, capacity, plate, status, rate);
         this.vehicle_id = id;
     }
-
-    public void set_id(int id) { this.vehicle_id = id; }
     
     // getters
     public int get_id() { return this.vehicle_id; }
@@ -45,4 +43,13 @@ public class Vehicle {
     public String get_license_plate() { return this.license_plate; }
     public String get_status() { return this.vehicle_status; }
     public BigDecimal get_rate() { return this.rate; }
+
+    // setters
+    public void set_id(int id) { this.vehicle_id = id; }
+    public void set_type(String type) { this.vehicle_type = type; }
+    public void set_capacity(int capacity) { this.capacity = capacity; }
+    public void set_license_plate(String plate) { this.license_plate = plate; }
+    public void set_status(String status) { this.vehicle_status = status; }
+    public void set_rate(BigDecimal rate) { this.rate = rate; }
+    
 }
