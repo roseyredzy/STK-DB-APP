@@ -16,11 +16,13 @@ public class Main {
         VehicleMenu vView = new VehicleMenu();
         MaintenanceMenu mView = new MaintenanceMenu();
         RenterMenu rView = new RenterMenu();
+        ReportView reportView = new ReportView();
 
         // Controllers
         VehicleController vc = new VehicleController(vQuery, vView);
         MaintenanceController mc = new MaintenanceController(mQuery, mView);
         RenterController rc = new RenterController(rQuery, rView);
+        ReportController reportController = new ReportController(reportQuery, reportView);
 
         boolean running = true;
         while (running) {
