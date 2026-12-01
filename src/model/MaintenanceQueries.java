@@ -2,9 +2,9 @@ package model;
 
 import java.io.FileInputStream;
 import java.io.IOException;
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.SQLException;
+import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Properties;
 
 public class MaintenanceQueries {
@@ -38,19 +38,139 @@ public class MaintenanceQueries {
     }
 
     
-    public int insert(Maintenace new_maintenance) throws SQLException {
+    public int insert(Maintenace m) throws SQLException {
 
         String query =
         "INSERT INTO maintenance (vehicle_id, maintenance_date, " +
             "next_maintenance, maintenance_type, cost)" + 
             " VALUES (?, ?, ?, ?, ?)";
 
-        // try {
-        //     Connection c = getConnection();
+        try (
+            Connection c = getConnection();
+            PreparedStatement s = c.prepareStatement(query, Statement.RETURN_GENERATED_KEYS)
+        ) {
+            s.setInt(1, m.getVehicle_id());
+            s.setDate(2, m.getMaintenance_date());
+            s.setDate(3, m.getNext_maintenance());
+            s.setString(4, m.getMaintenance_type());
+            s.setBigDecimal(5, m.getService_cost());
 
-        // }
+            int affected_rows = s.executeUpdate();
+            if(affected_rows == 0) throw new SQLException("Inserting booking failed, no rows affected.");
 
-        return 0;
+            try (ResultSet k = s.getGeneratedKeys()) {
+                if(k.next()) {
+                    int key = k.getInt(1);
+                    m.setLog_id(key);
+                    return key;
+                }
+                else throw new SQLException("Inserting booking failed, booking_id not generated.");
+
+            }
+        }
+    }
+
+    private Maintenace toMaintenance(ResultSet rs) throws SQLException {
+        return new Maintenace(
+            rs.getInt("log_id"),
+            rs.getInt("vehicle_id"),
+            rs.getDate("maintenance_date"),
+            rs.getDate("next_maintenance"),
+            rs.getString("maintenance_type"),
+            rs.getBigDecimal("cost")
+        );
+    }
+
+    public List<Maintenace> select_all() throws SQLException {
+        List<Maintenace> m = new ArrayList<>();
+        String query = "SELECT * FROM maintenance";
+
+        try (
+            Connection c = getConnection();
+            PreparedStatement s = c.prepareStatement(query);
+            ResultSet rs = s.executeQuery()
+        ) {
+            while (rs.next()) {
+                m.add(toMaintenance(rs));
+            }
+        }
+        return m;
+    }
+
+    // check if fks exist in other tables
+    public boolean check_vehicle(int id) throws SQLException {
+        String query = "SELECT * FROM vehicle WHERE vehicle_id=?";
+
+        try (
+            Connection c = getConnection();
+            PreparedStatement s = c.prepareCall(query);
+        ) {
+            s.setInt(1, id);
+            try (
+                ResultSet rs = s.executeQuery()
+            ) {
+                if(rs.next()) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+
+    public Maintenace select(int id)  throws SQLException{
+        String query = "SELECT * FROM maintenance WHERE log_id=?";
+        
+        try (
+            Connection c = getConnection();
+            PreparedStatement s = c.prepareCall(query);
+        ) {
+            s.setInt(1, id);
+            try (
+                ResultSet rs = s.executeQuery()
+            ) {
+                if(rs.next()) {
+                    return toMaintenance(rs);
+                }
+            }
+        }
+        return null;
+    }
+
+
+    public boolean update(Maintenace m) throws SQLException {
+        String query = 
+            "UPDATE FROM maintenance" +
+            " SET vehicle_id=?, maintenance_date=?, next_maintenance=?, maintenance_type=?, cost=?" +
+            " WHERE maintenance=?";
+        
+        try (
+            Connection c = getConnection();
+            PreparedStatement s = c.prepareStatement(query);
+        ) {
+            s.setInt(1, m.getVehicle_id());
+            s.setDate(2, m.getMaintenance_date());
+            s.setDate(3, m.getNext_maintenance());
+            s.setString(4, m.getMaintenance_type());
+            s.setBigDecimal(5, m.getService_cost());
+
+            return s.executeUpdate() > 0;
+        }
+    }
+
+
+    public boolean delete(int id) throws SQLException {
+        String query =
+            "DELETE FROM maintenance" +
+            "WHERE maintenance_id=?";
+        
+        try (
+            Connection c = getConnection();
+            PreparedStatement s = c.prepareStatement(query);
+        ) {
+            s.setInt(1, id);
+            return s.executeUpdate() > 0;
+        }
     }
     
 }

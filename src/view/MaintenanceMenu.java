@@ -3,6 +3,9 @@ package view;
 import java.math.BigDecimal;
 import java.sql.Date;
 import java.time.LocalDate;
+import java.util.List;
+
+import model.Maintenace;
 
 public class MaintenanceMenu extends BaseView {
 
@@ -29,7 +32,10 @@ public class MaintenanceMenu extends BaseView {
         return promptInt("Enter vehicle ID: ");
     }
 
-
+    public int promptID(String action) {
+        return promptInt("Enter vehicle ID to " + action + ": ");
+    }
+    
     public String promptType() {
 
         while (true) {
@@ -47,8 +53,8 @@ public class MaintenanceMenu extends BaseView {
     }
 
 
-    public LocalDate prompDate(String prompt) {
-        return super.promptDate(prompt);
+    public Date prompDate(String prompt) {
+        return Date.valueOf(super.promptDate(prompt));
     }
 
 
@@ -63,6 +69,52 @@ public class MaintenanceMenu extends BaseView {
 
             return cost;
         }
+    }
+
+
+    public void displayAllMaintenance(List<Maintenace> maintenaces) {
+        System.out.println("\n--- Maintenance Log Directory ---");
+        if (maintenaces == null || maintenaces.isEmpty()) {
+            showMsg("No vehicles found in the database.");
+            return;
+        }
+
+        String divider = "+------+--------------+----------+--------------+--------------+--------------+";
+        System.out.println(divider);
+        System.out.printf(
+            "| %-4s | %-12s | %-8s | %-12s | %-12s | %-12s |%n",
+            "Log ID", "Vehicle ID", "Maintenance Date", "Next Maintenance Date", "Type", "Cost (PHP)"
+        );
+        System.out.println(divider);
+
+        for (Maintenace m : maintenaces) {
+            System.out.printf(
+                "| %-4d | %-12s | %-8d | %-12s | %-12s | %,12.2f |%n",
+                m.getLog_id(), m.getVehicle_id(), m.getMaintenance_date(), m.getNext_maintenance(), m.getMaintenance_type(), m.getService_cost()
+            );
+        }
+
+        System.out.println(divider);
+    }
+
+
+    public void displayMaintenance(Maintenace maintenace) {
+        System.out.println(
+            "\n--- Maintenance Log Details ---" +
+            "\nLog ID                : " + maintenace.getLog_id() +
+            "\nVehicle ID            : " + maintenace.getVehicle_id() +
+            "\nMaintenance Date      : " + maintenace.getMaintenance_date() +
+            "\nNext Maintenance Date : " + maintenace.getNext_maintenance() +
+            "\nType                  : " + maintenace.getMaintenance_type() +
+            "\nCost                  : " + maintenace.getService_cost()
+        );
+
+    }
+
+
+    public int promptUpdateChoices() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'promptUpdateChoices'");
     }
 
     
