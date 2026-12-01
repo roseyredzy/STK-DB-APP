@@ -141,30 +141,32 @@ public class ReportQueries {
 
     public List<Object[]> getMonthlyVehicleDemandReport(int month, int year) throws SQLException {
         List<Object[]> rows = new ArrayList<>();
-        String query = 
-        "SELECT		v.vehicle_type, COUNT(b.booking_id) AS total_bookings, RANK() OVER (ORDER BY COUNT(b.booking_id) DESC) AS demand_rank" +
-        "FROM 		booking b" +
-        "JOIN 		vehicle v" +
-        "			ON b.vehicle_id = v.vehicle_id" +
-        "WHERE 		YEAR(b.rental_start_date) = ?" +
-        "AND 		MONTH(b.rental_start_date) = ?" +
-        "GROUP BY 	v.vehicle_type" +
-        "ORDER BY 	total_bookings DESC";
-        
+        String query =
+            "SELECT v.vehicle_type, " +
+            "       COUNT(b.booking_id) AS total_bookings, " +
+            "       RANK() OVER (ORDER BY COUNT(b.booking_id) DESC) AS demand_rank " +
+            "FROM booking b " +
+            "JOIN vehicle v ON b.vehicle_id = v.vehicle_id " +
+            "WHERE YEAR(b.rental_start_date) = ? " +
+            "  AND MONTH(b.rental_start_date) = ? " +
+            "GROUP BY v.vehicle_type " +
+            "ORDER BY total_bookings DESC";
+
         try (
             Connection c = getConnection();
-            PreparedStatement s = c.prepareStatement(query);
+            PreparedStatement s = c.prepareStatement(query)
         ) {
             s.setInt(1, year);
             s.setInt(2, month);
 
-            ResultSet rs = s.executeQuery();
-            while (rs.next()) {
-                rows.add(new Object[] {
-                    rs.getString("vehicle_type"),
-                    rs.getInt("total_bookings"),
-                    rs.getInt("demand_rank")
-                });
+            try (ResultSet rs = s.executeQuery()) {
+                while (rs.next()) {
+                    rows.add(new Object[] {
+                        rs.getString("vehicle_type"),
+                        rs.getInt("total_bookings"),
+                        rs.getInt("demand_rank")
+                    });
+                }
             }
         }
 

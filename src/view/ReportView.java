@@ -136,19 +136,18 @@ public class ReportView extends BaseView {
             return;
         }
 
-        String divider = 
-        "+--------------+----------------+------+";
+        String divider = "+--------------+----------------+------+";
         
         System.out.println(divider);
-        System.out.printf("| Vehicle Type | Total Bookings | Rank |\n");
+        System.out.printf("| %-12s | %-14s | %-4s |%n", "Vehicle Type", "Total Bookings", "Rank");
         System.out.println(divider);
 
         for (Object[] r : rows) {
             System.out.printf(
-                "| %-12s | %-14s |\n",
-                // "| %-12s | %-14s | %-6s |\n",
+                "| %-12s | %-14d | %-4d |%n",
                 (String) r[0],
-                (int) r[1]
+                (int) r[1],
+                (int) r[2]
             );
         }
 

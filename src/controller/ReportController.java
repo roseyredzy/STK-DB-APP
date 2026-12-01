@@ -19,15 +19,9 @@ public class ReportController {
         while (running) {
             int choice = rMenu.show_menu();
             switch (choice) {
-<<<<<<< HEAD
-                case 1: maintenanceReport(); break; 
-                case 2: monthlyVehicleDemandReport(); break;
-                case 3: 
-=======
                 case 1: maintenanceReport(); break;
                 case 2: monthlyVehicleDemandReport(); break;
-                case 3: break;
->>>>>>> 6dad1642fe59d5dd49c8dbfe7c259c6458284117
+                case 3: monthlySalesReport(); break;
                 case 4: renterActivityReport(); break; 
                 case 0:
                     running = false;
@@ -78,10 +72,10 @@ public class ReportController {
     private void monthlyVehicleDemandReport() {
 
         int year = rMenu.promptYear();
-        int month = rMenu.promptYear();
+        int month = rMenu.promptMonth();
 
         try {
-            List<Object[]> report_rows = rQuerier.getMonthlyVehicleDemandReport();
+            List<Object[]> report_rows = rQuerier.getMonthlyVehicleDemandReport(month, year);
             rMenu.monthlyVehicleDemandReport(report_rows, year, month);
         } 
         catch (SQLException e) {

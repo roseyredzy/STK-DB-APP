@@ -201,7 +201,7 @@ public class BookingQueries {
     }
 
     // read all
-    public List<Booking> select_all(String purpose) throws SQLException {
+    public List<Booking> select_all() throws SQLException {
         List<Booking> bookings = new ArrayList<>();
         String query = "SELECT * FROM booking";
         try (
@@ -305,5 +305,5 @@ public class BookingQueries {
             }
         }
     }
-    
+
 }

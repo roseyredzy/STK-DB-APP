@@ -55,12 +55,18 @@ INSERT INTO vehicle
     (vehicle_type, capacity, license_plate, vehicle_status, rate) 
 VALUES
     ('Four-Seater', 4, 'ABC1234', 'Available',         1800.00),
-    ('Four-Seater', 2, 'NCB4521', 'Available',            1950.00),
+    ('Four-Seater', 2, 'NCB4521', 'Available',         1950.00),
     ('Four-Seater', 5, 'DAA8810', 'Available',         2100.00),
     ('Six-Seater',  6, 'NGA7412', 'Available',         2800.00),
-    ('Six-Seater',  6, 'CBE5190', 'Available',            3000.00),
+    ('Six-Seater',  6, 'CBE5190', 'Available',         3000.00),
     ('Six-Seater',  6, 'LTO6034', 'Available',         2750.00),
     ('Van',        12, 'VAN9012', 'Available',         4500.00),
-    ('Van',        15, 'MNL2345', 'Available',            5200.00),
+    ('Van',        15, 'MNL2345', 'Available',         5200.00),
     ('Van',        10, 'OLD1001', 'Decommissioned',    3800.00);
 
+INSERT INTO renter 
+    (renter_name, email, contact_number, payment_type, license_number, license_type)
+VALUES
+    ('Juan Dela Cruz', 'juan@email.com', '09171234567', 'Cash', 'N01-23-456789', 'Professional'),
+    ('Maria Santos', 'maria@email.com', '09181234567', 'GCash', 'N02-34-567890', 'Non-Professional'),
+    ('Juan Dela Cruz', 'pedro@email.com', '09191234567', 'Credit Card', 'N03-45-678901', 'Non-Professional')
