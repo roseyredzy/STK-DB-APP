@@ -1,10 +1,12 @@
 CREATE DATABASE IF NOT EXISTS `dbrental`;
 USE `dbrental`;
 
+/*
 DROP TABLE IF EXISTS `booking`;
 DROP TABLE IF EXISTS `maintenance`;
 DROP TABLE IF EXISTS `renter`;
 DROP TABLE IF EXISTS `vehicle`;
+*/
 
 -- VEHICLE TABLE
 CREATE TABLE IF NOT EXISTS vehicle (
