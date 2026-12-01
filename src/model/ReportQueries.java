@@ -139,4 +139,9 @@ public class ReportQueries {
         return rows;
     }
 
+    public List<Object[]> getMonthlyVehicleDemandReport() throws SQLException {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'getMonthlyVehicleDemandReport'");
+    }
+
 }
