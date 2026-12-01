@@ -3,8 +3,6 @@ package view;
 import java.math.BigDecimal;
 import java.util.List;
 
-import model.Vehicle;
-
 public class ReportView extends BaseView {
     public int show_menu() {
         showHeader("GENERATE REPORTS");
@@ -100,6 +98,33 @@ public class ReportView extends BaseView {
         }
 
         System.out.println(divider);
+    }
+
+    public void monthlySalesReport(List<Object[]> rows, int year, int month) {
+        showHeader("Monthly Sales Report");
+        System.out.println("Year: " + year + "   Month: " + month);
+
+        if (rows == null || rows.isEmpty()) {
+            showMsg("No bookings found in the specified month and year.");
+            return;
+        }
+
+        String divider = 
+        "+----------------+---------------+---------------+";
+
+        System.out.println(divider);
+        System.out.printf("| Gross Earnings | Old Renters | New Renters |\n");
+        System.out.println(divider);
+
+        for (Object[] r : rows) {
+            System.out.printf(
+                "| %,14.2fs | %-11s | %-11s |\n",
+                // "| %-12s | %-14s | %-6s |\n",
+                (BigDecimal) r[0],
+                (int) r[1],
+                (int) r[2]
+            );
+        }
     }
 
     public void monthlyVehicleDemandReport(List<Object[]> rows, int year, int month) {

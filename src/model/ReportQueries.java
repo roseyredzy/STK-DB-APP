@@ -44,12 +44,12 @@ public class ReportQueries {
 
         String query =
             "SELECT v.vehicle_id, v.vehicle_type, v.license_plate, v.vehicle_status, " +
-            "m.maintenace_type, m.maintenance_date, m.next_maintenance, m.service_cost " +
+            "m.maintenance_type, m.maintenance_date, m.next_maintenance, m.cost " +
             "FROM vehicle v " +
-            "INNER JOIN maintenance_log m ON v.vehicle_id = m.vehicle_id " +
+            "INNER JOIN maintenance m ON v.vehicle_id = m.vehicle_id " +
             "INNER JOIN ( " +
             "SELECT vehicle_id, MAX(log_id) AS latest_log_id " +
-            "FROM maintenance_log " +
+            "FROM maintenance " +
             "GROUP BY vehicle_id " +
             ") latest ON m.log_id = latest.latest_log_id " +
             "WHERE m.next_maintenance BETWEEN CURDATE() AND DATE_ADD(CURDATE(), INTERVAL 6 MONTH) " +
@@ -69,8 +69,44 @@ public class ReportQueries {
                     rs.getString("maintenance_type"),
                     rs.getDate("maintenance_date").toLocalDate(),
                     rs.getDate("next_maintenance").toLocalDate(),
-                    rs.getBigDecimal("service_cost")
+                    rs.getBigDecimal("cost")
                 });
+            }
+        }
+        return rows;
+    }
+
+    public List<Object[]> getRenterActivityReport(int year, int month) throws SQLException {
+        List<Object[]> rows = new ArrayList<>();
+
+        String query =
+            "SELECT r.renter_id, r.renter_name, " +
+            "COUNT(b.booking_id) AS total_bookings, " +
+            "COALESCE(SUM(b.rental_cost), 0) AS total_fees " +
+            "FROM renter r " +
+            "LEFT JOIN booking b " +
+            "ON r.renter_id = b.renter_id " +
+            "AND YEAR(b.rental_start_date) = ? " +
+            "AND MONTH(b.rental_start_date) = ? " +
+            "GROUP BY r.renter_id, r.renter_name " +
+            "ORDER BY total_fees DESC, r.renter_name ASC";
+
+        try (
+            Connection c = getConnection();
+            PreparedStatement s = c.prepareStatement(query)
+        ) {
+            s.setInt(1, year);
+            s.setInt(2, month);
+
+            try (ResultSet rs = s.executeQuery()) {
+                while (rs.next()) {
+                    rows.add(new Object[] {
+                        rs.getInt("renter_id"),
+                        rs.getString("renter_name"),
+                        rs.getInt("total_bookings"),
+                        rs.getBigDecimal("total_fees")
+                    });
+                }
             }
         }
         return rows;
@@ -80,7 +116,7 @@ public class ReportQueries {
         List<Object[]> rows = new ArrayList<>();
 
         String query = 
-        "SELECT SUM(b.rental_cost) AS gross_revenue, COUNT(CASE WHEN COUNT(b.renter_id) > 1 THEN 1 ELSE 0 END AS new_renters, COUNT(CASE WHEN COUNT(b.renter_id) == 1 THEN 1 ELSE 0 END AS old_renters) " +
+        "SELECT SUM(b.rental_cost) AS gross_revenue, COUNT(CASE WHEN COUNT(b.renter_id) > 1 THEN 1 ELSE 0 END) AS new_renters, COUNT(CASE WHEN COUNT(b.renter_id) == 1 THEN 1 ELSE 0 END) AS old_renters " +
         "FROM booking b " +
         "WHERE MONTH(b.start_date)=? AND YEAR(b.start_date)=?";
 

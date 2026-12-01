@@ -11,9 +11,10 @@ public class BookingMenu extends BaseView {
         showHeader("BOOKING RECORD MANAGEMENT");
         System.out.println("[1] Add New Booking");
         System.out.println("[2] View All Bookings");
-        System.out.println("[3] Find Booking by ID");
-        System.out.println("[4] Update Booking");
-        System.out.println("[5] Delete Booking");
+        System.out.println("[3] View Bookings by Purpose");
+        System.out.println("[4] Find Booking by ID");
+        System.out.println("[5] Update Booking");
+        System.out.println("[6] Delete Booking");
         System.out.println("[0] Back / Exit");
         return promptInt("Select an option: ");
     }

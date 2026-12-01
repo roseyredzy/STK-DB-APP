@@ -24,9 +24,10 @@ public class BookingController {
             switch (choice) {
                 case 1: addBooking(); break;
                 case 2: showAllBookings(); break;
-                case 3: showBooking(); break;
-                case 4: updateBooking(); break;
-                case 5: deleteBooking(); break;
+                case 3: showBookingsStatus(); break;
+                case 4: showBooking(); break;
+                case 5: updateBooking(); break;
+                case 6: deleteBooking(); break;
                 case 0:
                     running = false;
                     bMenu.showMsg("Exiting Booking Record Management.");
@@ -74,6 +75,21 @@ public class BookingController {
                 bMenu.showMsg("ERROR", "No booking found with ID: " + id + ".");
             }
         } catch (SQLException e) {
+            bMenu.showMsg("ERROR", e.getMessage());
+        }
+    }
+
+    private void showBookingsStatus() {
+        String purpose = bMenu.promptPurpose();
+        try {
+            List<Booking> filteredBookings = bQuery.select_by_purpose(purpose);
+            if (filteredBookings.isEmpty()) {
+                bMenu.showMsg("ERROR", "No vehicles found with status: " + purpose);
+            } else {
+                bMenu.displayAllBookings(filteredBookings);
+            }
+        }
+        catch (SQLException e) {
             bMenu.showMsg("ERROR", e.getMessage());
         }
     }
