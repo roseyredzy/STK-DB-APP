@@ -49,13 +49,13 @@ public class ReportController {
         int year = rMenu.promptYear();
         int month = rMenu.promptMonth();
 
-        // try {
-        //     List<Object[]> rows = rQuerier.getRenterActivityReport(year, month);
-        //     rMenu.renterActivityReport(rows, year, month);
-        // }
-        // catch (SQLException e) {
-        //     rMenu.showMsg("ERROR", e.getMessage());
-        // }
+        try {
+            List<Object[]> rows = rQuerier.getRenterActivityReport(year, month);
+            rMenu.renterActivityReport(rows, year, month);
+        }
+        catch (SQLException e) {
+            rMenu.showMsg("ERROR", e.getMessage());
+        }
     }
 
     private void monthlyVehicleDemandReport() {

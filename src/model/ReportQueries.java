@@ -44,9 +44,9 @@ public class ReportQueries {
 
         String query =
             "SELECT v.vehicle_id, v.vehicle_type, v.license_plate, v.vehicle_status, " +
-            "m.maintenace_type, m.maintenance_date, m.next_maintenance, m.cost " +
+            "m.maintenance_type, m.maintenance_date, m.next_maintenance, m.cost " +
             "FROM vehicle v " +
-            "INNER JOIN maintenance_log m ON v.vehicle_id = m.vehicle_id " +
+            "INNER JOIN maintenance m ON v.vehicle_id = m.vehicle_id " +
             "INNER JOIN ( " +
             "SELECT vehicle_id, MAX(log_id) AS latest_log_id " +
             "FROM maintenance " +
@@ -69,7 +69,7 @@ public class ReportQueries {
                     rs.getString("maintenance_type"),
                     rs.getDate("maintenance_date").toLocalDate(),
                     rs.getDate("next_maintenance").toLocalDate(),
-                    rs.getBigDecimal("service_cost")
+                    rs.getBigDecimal("cost")
                 });
             }
         }
