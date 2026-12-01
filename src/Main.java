@@ -10,6 +10,7 @@ public class Main {
         BookingQueries bQuery = new BookingQueries();
         MaintenanceQueries mQuery = new MaintenanceQueries();
         RenterQueries rQuery = new RenterQueries();
+        ReportQueries reportQuery = new ReportQueries();
 
         // Views
         MainView mainMenu = new MainView();
@@ -36,6 +37,9 @@ public class Main {
                     break;
                 case 4:               
                     rc.run();
+                    break;
+                case 5:
+                    reportController.run();
                     break;
                 case 0:
                     running = false;

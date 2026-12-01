@@ -21,7 +21,7 @@ public class ReportController {
             int choice = rMenu.show_menu();
             switch (choice) {
                 case 2: maintenanceReport(); break;
-                case 3: break;
+                case 3: monthlyVehicleDemandReport(); break;
                 case 4: renterActivityReport(); break; 
                 case 0:
                     running = false;
@@ -48,12 +48,27 @@ public class ReportController {
         int year = rMenu.promptYear();
         int month = rMenu.promptMonth();
 
+        // try {
+        //     List<Object[]> rows = rQuerier.getRenterActivityReport(year, month);
+        //     rMenu.renterActivityReport(rows, year, month);
+        // }
+        // catch (SQLException e) {
+        //     rMenu.showMsg("ERROR", e.getMessage());
+        // }
+    }
+
+    private void monthlyVehicleDemandReport() {
+
+        int year = rMenu.promptYear();
+        int month = rMenu.promptYear();
+
         try {
-            List<Object[]> rows = rQuerier.getRenterActivityReport(year, month);
-            rMenu.renterActivityReport(rows, year, month);
-        }
+            List<Object[]> report_rows = rQuerier.getMonthlyVehicleDemandReport();
+            rMenu.monthlyVehicleDemandReport(report_rows, year, month);
+        } 
         catch (SQLException e) {
             rMenu.showMsg("ERROR", e.getMessage());
         }
+
     }
 }
