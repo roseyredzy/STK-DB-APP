@@ -72,7 +72,7 @@ public class ReportController {
     private void monthlyVehicleDemandReport() {
 
         int year = rMenu.promptYear();
-        int month = rMenu.promptYear();
+        int month = rMenu.promptMonth();
 
         try {
             List<Object[]> report_rows = rQuerier.getMonthlyVehicleDemandReport(month, year);
