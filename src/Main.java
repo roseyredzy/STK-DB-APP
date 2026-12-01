@@ -4,19 +4,23 @@ import controller.*;
 
 public class Main {
     public static void main(String[] args) {
+
         // Queriers
         VehicleQueries vQuery = new VehicleQueries();
         BookingQueries bQuery = new BookingQueries();
         MaintenanceQueries mQuery = new MaintenanceQueries();
+        RenterQueries rQuery = new RenterQueries();
 
         // Views
         MainView mainMenu = new MainView();
         VehicleMenu vView = new VehicleMenu();
         MaintenanceMenu mView = new MaintenanceMenu();
+        RenterMenu rView = new RenterMenu();
 
         // Controllers
         VehicleController vc = new VehicleController(vQuery, vView);
         MaintenanceController mc = new MaintenanceController(mQuery, mView);
+        RenterController rc = new RenterController(rQuery, rView);
 
         boolean running = true;
         while (running) {
@@ -27,6 +31,9 @@ public class Main {
                     break;
                 case 2:
                     mc.run();
+                    break;
+                case 4:               
+                    rc.run();
                     break;
                 case 0:
                     running = false;
