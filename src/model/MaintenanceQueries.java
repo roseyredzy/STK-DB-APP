@@ -38,10 +38,10 @@ public class MaintenanceQueries {
     }
 
     
-    public int insert(Maintenace new_maintenace) throws SQLException {
+    public int insert(Maintenace new_maintenance) throws SQLException {
 
         String query =
-        "INSERT INTO maintenace (vehicle_id, maintenance_date, " +
+        "INSERT INTO maintenance (vehicle_id, maintenance_date, " +
             "next_maintenance, maintenance_type, cost)" + 
             " VALUES (?, ?, ?, ?, ?)";
 

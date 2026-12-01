@@ -104,7 +104,7 @@ public class BookingMenu extends BaseView {
             return;
         }
 
-        String divider = "+------+--------------+----------+--------------+--------------+--------------+";
+        String divider = "+------+--------------+--------------+--------------+--------------+--------------+----------------------";
         System.out.println(divider);
         System.out.printf(
             "| %-4s | %-12s | %-12s | %-12s | %-12s | %-12s | %-20s |%n",

@@ -1,0 +1,79 @@
+package model;
+
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Properties;
+
+public class ReportQueries {
+
+    private static final String URL;
+    private static final String USER;
+    private static final String PASSWORD;
+
+    static {
+        Properties env = new Properties();
+
+        try (FileInputStream fis = new FileInputStream(".env")) {
+            env.load(fis);
+        } 
+        catch (IOException e) {
+            throw new RuntimeException(
+                ".env file not found for connection credentials." +
+                "\nError message: " + e.getMessage()
+            );
+        }
+
+        URL = env.getProperty("URL");
+        USER = env.getProperty("USER");
+        PASSWORD = env.getProperty("PASS");
+    }
+
+    private Connection getConnection() throws SQLException {
+        return DriverManager.getConnection(URL, USER, PASSWORD);
+    }
+
+    public List<Object[]> getUpcomingMaintenanceReport() throws SQLException {
+        List<Object[]> rows = new ArrayList<>();
+
+        String query =
+            "SELECT v.vehicle_id, v.vehicle_type, v.license_plate, v.vehicle_status, " +
+            "m.maintenace_type, m.maintenance_date, m.next_maintenance, m.service_cost " +
+            "FROM vehicle v " +
+            "INNER JOIN maintenance_log m ON v.vehicle_id = m.vehicle_id " +
+            "INNER JOIN ( " +
+            "SELECT vehicle_id, MAX(log_id) AS latest_log_id " +
+            "FROM maintenance_log " +
+            "GROUP BY vehicle_id " +
+            ") latest ON m.log_id = latest.latest_log_id " +
+            "WHERE m.next_maintenance BETWEEN CURDATE() AND DATE_ADD(CURDATE(), INTERVAL 6 MONTH) " +
+            "ORDER BY m.next_maintenance ASC";
+
+        try (
+            Connection c = getConnection();
+            PreparedStatement s = c.prepareStatement(query);
+            ResultSet rs = s.executeQuery()
+        ) {
+            while (rs.next()) {
+                rows.add(new Object[] {
+                    rs.getInt("vehicle_id"),
+                    rs.getString("vehicle_type"),
+                    rs.getString("license_plate"),
+                    rs.getString("vehicle_status"),
+                    rs.getString("maintenance_type"),
+                    rs.getDate("maintenance_date").toLocalDate(),
+                    rs.getDate("next_maintenance").toLocalDate(),
+                    rs.getBigDecimal("service_cost")
+                });
+            }
+        }
+        return rows;
+    }
+
+}

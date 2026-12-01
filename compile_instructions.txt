@@ -8,5 +8,6 @@ java -cp "out;mysql-connector-j-26.10.0.jar" Main
 
 
 the lone linux user > <
+// itz ok ashana u-u
 javac -d out -sourcepath src src/*.java src/model/*.java src/view/*.java src/controller/*.java
 java -cp "out:mysql-connector-j-26.10.0.jar" Main

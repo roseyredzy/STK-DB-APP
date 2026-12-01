@@ -1,0 +1,45 @@
+package controller;
+
+import java.sql.SQLException;
+import java.util.List;
+
+import model.ReportQueries;
+import view.ReportView;
+
+public class ReportController {
+    private ReportQueries rQuerier;
+    private ReportView rMenu;
+
+    public ReportController(ReportQueries rQuerier, ReportView rMenu) {
+        this.rQuerier = rQuerier;
+        this.rMenu = rMenu;
+    }
+
+    public void run() {
+        boolean running = true;
+        while (running) {
+            int choice = rMenu.show_menu();
+            switch (choice) {
+                case 2: maintenanceReport(); break;
+                case 3: break;
+                case 4: break;
+                case 0:
+                    running = false;
+                    rMenu.showMsg("Exiting Report Generation.");
+                    break;
+                default:
+                    rMenu.showMsg("ERROR", "Invalid menu option.");
+            }
+        }
+    }
+
+    private void maintenanceReport() {
+        try {
+            List<Object[]> report_rows = rQuerier.getUpcomingMaintenanceReport();
+            rMenu.upcomingMaintenanceReport(report_rows);
+        }
+        catch (SQLException e) {
+            rMenu.showMsg("ERROR", e.getMessage());
+        }
+    }
+}
