@@ -4,7 +4,6 @@ import java.math.BigDecimal;
 import java.sql.Date;
 import java.sql.SQLException;
 import java.util.List;
-
 import model.Booking;
 import model.BookingQueries;
 import view.BookingMenu;
@@ -118,7 +117,7 @@ public class BookingController {
                     break;
                 case 3:
                     Date start = bMenu.promptStart();
-                    if (bOld.get_end().toLocalDate().isBefore(start)) {
+                    if (bOld.get_end().toLocalDate().isBefore(start.toLocalDate())) {
                         bMenu.showMsg("ERROR", "Start date should be before end date.");
                         return;
                     }
