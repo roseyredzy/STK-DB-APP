@@ -156,4 +156,43 @@ public class BookingQueries {
         }
         return null;
     }
+
+    // check if fks exist in other tables
+    public boolean check_vehicle(int id) throws SQLException {
+        String query = "SELECT * FROM vehicle WHERE vehicle_id=?";
+
+        try (
+            Connection c = getConnection();
+            PreparedStatement s = c.prepareCall(query);
+        ) {
+            s.setInt(1, id);
+            try (
+                ResultSet rs = s.executeQuery()
+            ) {
+                if(rs.next()) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    public boolean check_renter(int id) throws SQLException {
+        String query = "SELECT * FROM renter WHERE renter_id=?";
+
+        try (
+            Connection c = getConnection();
+            PreparedStatement s = c.prepareCall(query);
+        ) {
+            s.setInt(1, id);
+            try (
+                ResultSet rs = s.executeQuery()
+            ) {
+                if(rs.next()) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
 }

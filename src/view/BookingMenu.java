@@ -60,13 +60,11 @@ public class BookingMenu extends BaseView {
     }
 
     public int promptVehicle() {
-        // need to check if in vehicle
-        return 0;
+        return promptInt("Enter vehicle ID: ");
     }
 
     public int promptRenter() {
-        // need to check if in renter
-        return 0;
+        return promptInt("Enter renter ID: ");
     }
 
     public Date promptStart() {

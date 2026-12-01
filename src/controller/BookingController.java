@@ -24,6 +24,16 @@ public class BookingController {
             int choice = bMenu.show_menu();
             switch (choice) {
                 case 1: addBooking(); break;
+                case 2: showAllBookings(); break;
+                case 3: showBooking(); break;
+                case 4: updateBooking(); break;
+                case 5: deleteBooking(); break;
+                case 0:
+                    running = false;
+                    bMenu.showMsg("Exiting Booking Record Management.");
+                    break;
+                default:
+                    bMenu.showMsg("ERROR", "Invalid menu option.");
             }
         }
     }
@@ -91,10 +101,20 @@ public class BookingController {
             int choice = bMenu.promptUpdateChoices();
             switch (choice) {
                 case 1:
-                    bOld.set_vehicle(bMenu.promptVehicle());
+                    int vehicle_id = bMenu.promptVehicle();
+                    if (!bQuery.check_vehicle(vehicle_id)) {
+                        bMenu.showMsg("ERROR", "Vehicle ID does not exist.");
+                        return;
+                    }
+                    bOld.set_vehicle(vehicle_id);
                     break;
                 case 2:
-                    bOld.set_renter(bMenu.promptRenter());
+                    int renter_id = bMenu.promptRenter();
+                    if (!bQuery.check_renter(renter_id)) {
+                        bMenu.showMsg("ERROR", "Renter ID does not exist.");
+                        return;
+                    }
+                    bOld.set_renter(renter_id);
                     break;
                 case 3:
                     Date start = bMenu.promptStart();
