@@ -1,8 +1,12 @@
 CREATE DATABASE IF NOT EXISTS `dbrental`;
 USE `dbrental`;
 
--- VEHICLE TABLE
+DROP TABLE IF EXISTS `booking`;
+DROP TABLE IF EXISTS `maintenance`;
+DROP TABLE IF EXISTS `renter`;
 DROP TABLE IF EXISTS `vehicle`;
+
+-- VEHICLE TABLE
 CREATE TABLE IF NOT EXISTS vehicle (
     vehicle_id INT(11) AUTO_INCREMENT PRIMARY KEY NOT NULL,
     vehicle_type ENUM('Four-Seater', 'Six-Seater', 'Van') NOT NULL,
@@ -12,10 +16,20 @@ CREATE TABLE IF NOT EXISTS vehicle (
     rate DECIMAL(10,2) NOT NULL
 );
 
+-- RENTER TABLE
+CREATE TABLE IF NOT EXISTS renter (
+    renter_id INT(11) AUTO_INCREMENT PRIMARY KEY NOT NULL,
+    renter_name VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    contact_number VARCHAR(15) NOT NULL,
+    payment_type ENUM('Cash', 'Credit Card', 'Debit Card', 'GCash', 'Bank Transfer') NOT NULL,
+    license_number VARCHAR(20) UNIQUE NOT NULL,
+    license_type ENUM('Student Permit', 'Non-Professional', 'Professional') NOT NULL
+);
+
 -- BOOKING TABLE
-DROP TABLE IF EXISTS `booking`;
 CREATE TABLE IF NOT EXISTS booking (
-	booking_id INT(11) AUTO_INCREMENT PRIMARY KEY NOT NULL,
+    booking_id INT(11) AUTO_INCREMENT PRIMARY KEY NOT NULL,
     vehicle_id INT(11) NOT NULL,
     renter_id INT(11) NOT NULL,
     rental_start_date DATE NOT NULL,
@@ -27,9 +41,8 @@ CREATE TABLE IF NOT EXISTS booking (
 );
 
 -- MAINTENANCE TABLE
-DROP TABLE IF EXISTS `maintenance`;
 CREATE TABLE IF NOT EXISTS maintenance (
-	log_id INT(11) AUTO_INCREMENT PRIMARY KEY NOT NULL,
+    log_id INT(11) AUTO_INCREMENT PRIMARY KEY NOT NULL,
     vehicle_id INT(11) NOT NULL,
     maintenance_date DATE NOT NULL,
     next_maintenance DATE,
