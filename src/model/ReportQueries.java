@@ -116,7 +116,7 @@ public class ReportQueries {
         List<Object[]> rows = new ArrayList<>();
 
         String query = 
-        "SELECT SUM(b.rental_cost) AS gross_revenue, COUNT(CASE WHEN COUNT(b.renter_id) > 1 THEN 1 ELSE 0 END AS new_renters, COUNT(CASE WHEN COUNT(b.renter_id) == 1 THEN 1 ELSE 0 END AS old_renters) " +
+        "SELECT SUM(b.rental_cost) AS gross_revenue, COUNT(CASE WHEN COUNT(b.renter_id) > 1 THEN 1 ELSE 0 END) AS new_renters, COUNT(CASE WHEN COUNT(b.renter_id) == 1 THEN 1 ELSE 0 END) AS old_renters " +
         "FROM booking b " +
         "WHERE MONTH(b.start_date)=? AND YEAR(b.start_date)=?";
 
