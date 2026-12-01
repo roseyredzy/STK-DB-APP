@@ -44,4 +44,59 @@ public class ReportView extends BaseView {
         }
         System.out.println(divider);
     }
+
+    public int promptYear() {
+        while (true) {
+            int year = promptInt("Enter year (example: 2026): ");
+
+            if (year < 2000 || year > 2100) {
+                showMsg("ERROR", "Year should be between 2000 and 2100.");
+            } else {
+                return year;
+            }
+        }
+    }
+
+    public int promptMonth() {
+        while (true) {
+            int month = promptInt("Enter month (1-12): ");
+
+            if (month < 1 || month > 12) {
+                showMsg("ERROR", "Month should be a number from 1 to 12.");
+            } else {
+                return month;
+            }
+        }
+    }
+
+    public void renterActivityReport(List<Object[]> rows, int year, int month) {
+        showHeader("Renter Activity Report");
+        System.out.println("Year: " + year + "   Month: " + month);
+
+        if (rows == null || rows.isEmpty()) {
+            showMsg("No renters found.");
+            return;
+        }
+
+        String divider = "+------+----------------------+----------------+------------------+";
+
+        System.out.println(divider);
+        System.out.printf(
+            "| %-4s | %-20s | %-14s | %-16s |%n",
+            "ID", "Name", "Total Bookings", "Total Fees (PHP)"
+        );
+        System.out.println(divider);
+
+        for (Object[] r : rows) {
+            System.out.printf(
+                "| %-4d | %-20s | %-14d | %,16.2f |%n",
+                (int) r[0],
+                (String) r[1],
+                (int) r[2],
+                (BigDecimal) r[3]
+            );
+        }
+
+        System.out.println(divider);
+    }
 }

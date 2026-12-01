@@ -47,56 +47,135 @@ public class BookingQueries {
 
     // insert booking
     public int insert(Booking booking) throws SQLException {
-        String query = 
+        String insertBookingQuery = 
             "INSERT INTO booking (vehicle_id, renter_id, rental_start_date, rental_end_date, purpose, rental_cost)" +
             " VALUES (?, ?, ?, ?, ?, ?)";
+        String updateVehicleQuery = 
+            "UPDATE vehicle SET vehicle_status = 'Booked' WHERE vehicle_id = ?";
 
-        try (
-            Connection c = getConnection();
-            PreparedStatement s = c.prepareStatement(query)
-        ) {
-            s.setInt(1, booking.get_vehicle());
-            s.setInt(2, booking.get_renter());
-            s.setDate(3, booking.get_start());
-            s.setDate(4, booking.get_end());
-            s.setString(5, booking.get_purpose());
-            s.setBigDecimal(6, booking.get_cost());
-            s.executeUpdate();
+        Connection c = null;
+        try {
+            c = getConnection();
+            c.setAutoCommit(false); // Start transaction
 
-            int affected_rows = s.executeUpdate();
-            if (affected_rows == 0) {
-                throw new SQLException("Inserting booking failed, no rows affected.");
-            }
+            int generatedKey;
 
-            try (
-                ResultSet k = s.getGeneratedKeys()
-            ) {
-                if (k.next()) {
-                    int key = k.getInt(1);
-                    booking.set_id(key);
-                    return key;
-                } 
-                else {
-                    throw new SQLException("Inserting booking failed, booking_id not generated.");
+            try (PreparedStatement s = c.prepareStatement(insertBookingQuery, Statement.RETURN_GENERATED_KEYS)) {
+                s.setInt(1, booking.get_vehicle());
+                s.setInt(2, booking.get_renter());
+                s.setDate(3, booking.get_start());
+                s.setDate(4, booking.get_end());
+                s.setString(5, booking.get_purpose());
+                s.setBigDecimal(6, booking.get_cost());
+
+                int affected_rows = s.executeUpdate();
+                if (affected_rows == 0) {
+                    throw new SQLException("Inserting booking failed, no rows affected.");
+                }
+
+                try (ResultSet k = s.getGeneratedKeys()) {
+                    if (k.next()) {
+                        generatedKey = k.getInt(1);
+                    } else {
+                        throw new SQLException("Inserting booking failed, booking_id not generated.");
+                    }
                 }
             }
-        }   
+
+            // set vehicle to booked
+            try (PreparedStatement vStmt = c.prepareStatement(updateVehicleQuery)) {
+                vStmt.setInt(1, booking.get_vehicle());
+                int updatedVehicles = vStmt.executeUpdate();
+                if (updatedVehicles == 0) {
+                    throw new SQLException("Updating vehicle status failed, vehicle_id not found.");
+                }
+            }
+
+            c.commit();
+            booking.set_id(generatedKey);
+            return generatedKey;
+
+        } catch (SQLException e) {
+            if (c != null) {
+                try {
+                    c.rollback(); // Undo booking insert if vehicle update fails
+                } catch (SQLException rollbackEx) {
+                    e.addSuppressed(rollbackEx);
+                }
+            }
+            throw e;
+        } finally {
+            if (c != null) {
+                try {
+                    c.setAutoCommit(true);
+                    c.close();
+                } catch (SQLException ignored) {}
+            }
+        }
     }
 
     // delete booking
     public boolean delete(int id) throws SQLException {
-        String query =
-            "DELETE FROM booking" +
-            "WHERE booking_id=?";
-        
-        try (
-            Connection c = getConnection();
-            PreparedStatement s = c.prepareStatement(query);
-        ) {
-            s.setInt(1, id);
-            return s.executeUpdate() > 0;
+        String selectVehicleQuery = "SELECT vehicle_id FROM booking WHERE booking_id = ?";
+        String deleteBookingQuery = "DELETE FROM booking WHERE booking_id = ?";
+        String updateVehicleQuery = "UPDATE vehicle SET vehicle_status = 'Available' WHERE vehicle_id = ?";
+
+        Connection c = null;
+        try {
+            c = getConnection();
+            c.setAutoCommit(false); // Start transaction
+
+            // find vehicle
+            int vehicleId;
+            try (PreparedStatement selectStmt = c.prepareStatement(selectVehicleQuery)) {
+                selectStmt.setInt(1, id);
+                try (ResultSet rs = selectStmt.executeQuery()) {
+                    if (rs.next()) {
+                        vehicleId = rs.getInt("vehicle_id");
+                    } else {
+                        c.rollback();
+                        return false; // Booking ID did not exist
+                    }
+                }
+            }
+
+            // delete booking
+            try (PreparedStatement deleteStmt = c.prepareStatement(deleteBookingQuery)) {
+                deleteStmt.setInt(1, id);
+                if (deleteStmt.executeUpdate() == 0) {
+                    c.rollback();
+                    return false;
+                }
+            }
+
+            // vehicle to available
+            try (PreparedStatement updateStmt = c.prepareStatement(updateVehicleQuery)) {
+                updateStmt.setInt(1, vehicleId);
+                updateStmt.executeUpdate();
+            }
+
+            c.commit();
+            return true;
+
+        } catch (SQLException e) {
+            if (c != null) {
+                try {
+                    c.rollback(); // Undo delete if vehicle status update fails
+                } catch (SQLException rollbackEx) {
+                    e.addSuppressed(rollbackEx);
+                }
+            }
+            throw e;
+        } finally {
+            if (c != null) {
+                try {
+                    c.setAutoCommit(true);
+                    c.close();
+                } catch (SQLException ignored) {}
+            }
         }
     }
+
 
     // update booking
     public boolean update(Booking booking) throws SQLException {
@@ -195,4 +274,19 @@ public class BookingQueries {
         }
         return false;
     }
+
+    public boolean is_vehicle_available(int id) throws SQLException {
+        String query = "SELECT 1 FROM vehicle WHERE vehicle_id = ? AND vehicle_status = 'Available' LIMIT 1";
+
+        try (
+            Connection c = getConnection();
+            PreparedStatement s = c.prepareStatement(query)
+        ) {
+            s.setInt(1, id);
+            try (ResultSet rs = s.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+    
 }

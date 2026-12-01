@@ -51,30 +51,16 @@ CREATE TABLE IF NOT EXISTS maintenance (
     FOREIGN KEY (vehicle_id) REFERENCES vehicle(vehicle_id)
 );
 
-/*
-CREATE VIEW Business AS
-SELECT *
-FROM booking
-WHERE purpose = 'Business';
-
-CREATE VIEW Travel AS
-SELECT *
-FROM booking
-WHERE purpose = 'Travel';
-
-CREATE VIEW Moving AS
-SELECT *
-FROM booking
-WHERE purpose = 'Moving';
-
-CREATE VIEW Chauffering AS
-SELECT *
-FROM booking
-WHERE purpose = 'Chauffering';
-
-CREATE VIEW Learning AS
-SELECT *
-FROM booking
-WHERE purpose = 'Learning';
-*/
+INSERT INTO vehicle 
+    (vehicle_type, capacity, license_plate, vehicle_status, rate) 
+VALUES
+    ('Four-Seater', 4, 'ABC1234', 'Available',         1800.00),
+    ('Four-Seater', 2, 'NCB4521', 'Available',            1950.00),
+    ('Four-Seater', 5, 'DAA8810', 'Available',         2100.00),
+    ('Six-Seater',  6, 'NGA7412', 'Available',         2800.00),
+    ('Six-Seater',  6, 'CBE5190', 'Available',            3000.00),
+    ('Six-Seater',  6, 'LTO6034', 'Available',         2750.00),
+    ('Van',        12, 'VAN9012', 'Available',         4500.00),
+    ('Van',        15, 'MNL2345', 'Available',            5200.00),
+    ('Van',        10, 'OLD1001', 'Decommissioned',    3800.00);
 
