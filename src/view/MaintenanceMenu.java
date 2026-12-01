@@ -113,8 +113,14 @@ public class MaintenanceMenu extends BaseView {
 
 
     public int promptUpdateChoices() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'promptUpdateChoices'");
+        System.out.println("\nField List:");
+        System.out.println("[1] Vehicle ID");
+        System.out.println("[2] Maintenance Date");
+        System.out.println("[3] Next Maintenance Date");
+        System.out.println("[4] Type");
+        System.out.println("[5] Cost");
+        System.out.println("[0] Cancel");
+        return promptInt("Choose an attribute (0-5): ");
     }
 
     
