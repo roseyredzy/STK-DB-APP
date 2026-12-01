@@ -169,7 +169,7 @@ public class MaintenanceController {
 
         try {
             int pk = mQueries.insert(new_maintenace);
-            mMenu.showMsg("Successfully created vehicle! (ID: " + pk + ")");
+            mMenu.showMsg("Successfully created maintenance! (ID: " + pk + ")");
         }
         catch (SQLException e) {
             mMenu.showMsg("ERROR", e.getMessage());

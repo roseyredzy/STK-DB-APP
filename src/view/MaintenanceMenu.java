@@ -33,7 +33,7 @@ public class MaintenanceMenu extends BaseView {
     }
 
     public int promptID(String action) {
-        return promptInt("Enter vehicle ID to " + action + ": ");
+        return promptInt("Enter maintenance log ID to " + action + ": ");
     }
     
     public String promptType() {
@@ -75,7 +75,7 @@ public class MaintenanceMenu extends BaseView {
     public void displayAllMaintenance(List<Maintenace> maintenaces) {
         System.out.println("\n--- Maintenance Log Directory ---");
         if (maintenaces == null || maintenaces.isEmpty()) {
-            showMsg("No vehicles found in the database.");
+            showMsg("No maintenance logs found in the database.");
             return;
         }
 
