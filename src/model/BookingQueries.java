@@ -201,7 +201,7 @@ public class BookingQueries {
     }
 
     // read all
-    public List<Booking> select_all() throws SQLException {
+    public List<Booking> select_all(String purpose) throws SQLException {
         List<Booking> bookings = new ArrayList<>();
         String query = "SELECT * FROM booking";
         try (
@@ -211,6 +211,23 @@ public class BookingQueries {
         ) {
             while (rs.next()) {
                 bookings.add(toBooking(rs));
+            }
+        }
+        return bookings;
+    }
+
+    public List<Booking> select_by_purpose(String purpose) throws SQLException {
+        List<Booking> bookings = new ArrayList<>();
+        String query = "SELECT * FROM booking WHERE purpose=?";
+        try (
+            Connection c = getConnection();
+            PreparedStatement s = c.prepareStatement(query)
+        ) {
+            s.setString(1, purpose);
+            try (ResultSet rs = s.executeQuery()) {
+                while (rs.next()) {
+                    bookings.add(toBooking(rs));
+                }
             }
         }
         return bookings;
