@@ -132,15 +132,13 @@ public class MaintenanceController {
     }
 
     private void showAllMaintenance() {
-        mMenu.displayAllMaintenance();
-
-        // try {
-        //     List<Maintenace> vehicles = mQueries.select_all();
-        //     mMenu.displayAllMaintenance(vehicles);
-        // }
-        // catch (SQLException e) {
-        //     mMenu.showMsg("ERROR", e.getMessage());
-        // }
+        try {
+            List<Maintenace> vehicles = mQueries.select_all();
+            mMenu.displayAllMaintenance(vehicles);
+        }
+        catch (SQLException e) {
+            mMenu.showMsg("ERROR", e.getMessage());
+        }
     }
 
     private void addMaintenance() {
@@ -148,6 +146,14 @@ public class MaintenanceController {
         System.out.println();
         
         int vehicleID = mMenu.promptID();
+        try {
+            if(!mQueries.check_vehicle(vehicleID)) {
+                mMenu.showMsg("ERROR", "Vehicle ID does not exist.");
+                return;
+            }
+        } catch (SQLException e) {
+            mMenu.showMsg("ERROR", e.getMessage());
+        }
 
         System.out.println();
         Date maintenanceDate = mMenu.prompDate("maintenance date");

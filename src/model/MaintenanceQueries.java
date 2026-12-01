@@ -45,29 +45,60 @@ public class MaintenanceQueries {
             "next_maintenance, maintenance_type, cost)" + 
             " VALUES (?, ?, ?, ?, ?)";
 
-        try (
-            Connection c = getConnection();
-            PreparedStatement s = c.prepareStatement(query, Statement.RETURN_GENERATED_KEYS)
-        ) {
-            s.setInt(1, m.getVehicle_id());
-            s.setDate(2, m.getMaintenance_date());
-            s.setDate(3, m.getNext_maintenance());
-            s.setString(4, m.getMaintenance_type());
-            s.setBigDecimal(5, m.getService_cost());
+        Connection c = null;
+        try {
+            c = getConnection();
+            c.setAutoCommit(false); // Start transaction
 
-            int affected_rows = s.executeUpdate();
-            if(affected_rows == 0) throw new SQLException("Inserting booking failed, no rows affected.");
+            int generatedKey;
 
-            try (ResultSet k = s.getGeneratedKeys()) {
-                if(k.next()) {
-                    int key = k.getInt(1);
-                    m.setLog_id(key);
-                    return key;
+            try (
+                PreparedStatement s = c.prepareStatement(query, Statement.RETURN_GENERATED_KEYS)
+
+            ) {
+                s.setInt(1, m.getVehicle_id());
+                s.setDate(2, m.getMaintenance_date());
+                s.setDate(3, m.getNext_maintenance());
+                s.setString(4, m.getMaintenance_type());
+                s.setBigDecimal(5, m.getService_cost());
+
+                int affected_rows = s.executeUpdate();
+                if (affected_rows == 0) {
+                    throw new SQLException("Inserting maintenance log failed, no rows affected.");
                 }
-                else throw new SQLException("Inserting booking failed, booking_id not generated.");
 
+                try (ResultSet k = s.getGeneratedKeys()) {
+                    if (k.next()) {
+                        generatedKey = k.getInt(1);
+                    } else {
+                        throw new SQLException("Inserting maintenance log failed, booking_id not generated.");
+                    }
+                }
+            }
+
+            c.commit();
+            m.setLog_id(generatedKey);
+            return generatedKey;
+        }
+        catch (SQLException e) {
+            if (c != null) {
+                try {
+                    c.rollback(); 
+                } catch (SQLException rollbackEx) {
+                    e.addSuppressed(rollbackEx);
+                }
+            }
+            throw e;
+        }
+        finally {
+            if (c != null) {
+                try {
+                    c.setAutoCommit(true);
+                    c.close();
+                } catch (SQLException ignored) {}
             }
         }
+        
     }
 
     private Maintenace toMaintenance(ResultSet rs) throws SQLException {
