@@ -76,4 +76,41 @@ public class ReportQueries {
         return rows;
     }
 
+
+    public List<Object[]> getRenterActivityReport(int year, int month) throws SQLException {
+        List<Object[]> rows = new ArrayList<>();
+
+        String query =
+            "SELECT r.renter_id, r.renter_name, " +
+            "COUNT(b.booking_id) AS total_bookings, " +
+            "COALESCE(SUM(b.rental_cost), 0) AS total_fees " +
+            "FROM renter r " +
+            "LEFT JOIN booking b " +
+            "ON r.renter_id = b.renter_id " +
+            "AND YEAR(b.rental_start_date) = ? " +
+            "AND MONTH(b.rental_start_date) = ? " +
+            "GROUP BY r.renter_id, r.renter_name " +
+            "ORDER BY total_fees DESC, r.renter_name ASC";
+
+        try (
+            Connection c = getConnection();
+            PreparedStatement s = c.prepareStatement(query)
+        ) {
+            s.setInt(1, year);
+            s.setInt(2, month);
+
+            try (ResultSet rs = s.executeQuery()) {
+                while (rs.next()) {
+                    rows.add(new Object[] {
+                        rs.getInt("renter_id"),
+                        rs.getString("renter_name"),
+                        rs.getInt("total_bookings"),
+                        rs.getBigDecimal("total_fees")
+                    });
+                }
+            }
+        }
+        return rows;
+    }
+
 }
