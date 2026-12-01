@@ -22,7 +22,7 @@ public class ReportController {
             switch (choice) {
                 case 2: maintenanceReport(); break;
                 case 3: break;
-                case 4: break;
+                case 4: renterActivityReport(); break; 
                 case 0:
                     running = false;
                     rMenu.showMsg("Exiting Report Generation.");
@@ -37,6 +37,20 @@ public class ReportController {
         try {
             List<Object[]> report_rows = rQuerier.getUpcomingMaintenanceReport();
             rMenu.upcomingMaintenanceReport(report_rows);
+        }
+        catch (SQLException e) {
+            rMenu.showMsg("ERROR", e.getMessage());
+        }
+    }
+
+    private void renterActivityReport() {
+
+        int year = rMenu.promptYear();
+        int month = rMenu.promptMonth();
+
+        try {
+            List<Object[]> rows = rQuerier.getRenterActivityReport(year, month);
+            rMenu.renterActivityReport(rows, year, month);
         }
         catch (SQLException e) {
             rMenu.showMsg("ERROR", e.getMessage());
