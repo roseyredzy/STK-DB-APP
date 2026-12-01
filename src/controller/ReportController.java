@@ -2,7 +2,6 @@ package controller;
 
 import java.sql.SQLException;
 import java.util.List;
-
 import model.ReportQueries;
 import view.ReportView;
 
@@ -20,8 +19,9 @@ public class ReportController {
         while (running) {
             int choice = rMenu.show_menu();
             switch (choice) {
-                case 2: maintenanceReport(); break;
-                case 3: monthlyVehicleDemandReport(); break;
+                case 1: maintenanceReport(); break; 
+                case 2: monthlyVehicleDemandReport(); break;
+                case 3: 
                 case 4: renterActivityReport(); break; 
                 case 0:
                     running = false;
@@ -55,6 +55,18 @@ public class ReportController {
         // catch (SQLException e) {
         //     rMenu.showMsg("ERROR", e.getMessage());
         // }
+    }
+
+    private void monthlySalesReport() {
+        int year = rMenu.promptYear();
+        int month = rMenu.promptMonth();
+
+        try {
+            List<Object[]> report_rows = rQuerier.getMonthlySalesReport(month, year);
+            rMenu.monthlySalesReport(report_rows, year, month);
+        } catch (SQLException e) {
+            rMenu.showMsg("ERROR", e.getMessage());
+        }
     }
 
     private void monthlyVehicleDemandReport() {
