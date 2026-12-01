@@ -39,6 +39,7 @@ public class Main {
                     break;
                 case 3:
                     bc.run();
+                    break;
                 case 4:               
                     rc.run();
                     break;

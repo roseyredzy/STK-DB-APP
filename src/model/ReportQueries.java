@@ -2,6 +2,7 @@ package model;
 
 import java.io.FileInputStream;
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
@@ -115,29 +116,45 @@ public class ReportQueries {
     public List<Object[]> getMonthlySalesReport(int month, int year) throws SQLException {
         List<Object[]> rows = new ArrayList<>();
 
-        String query = 
-        "SELECT SUM(b.rental_cost) AS gross_revenue, COUNT(CASE WHEN COUNT(b.renter_id) > 1 THEN 1 END) AS new_renters, COUNT(CASE WHEN COUNT(b.renter_id) = 1 THEN 1 END) AS old_renters " +
-        "FROM booking b " +
-        "WHERE MONTH(b.start_date)=? AND YEAR(b.start_date)=?";
+        String query =
+            "SELECT " +
+            "    SUM(m.monthly_revenue) AS gross_revenue, " +
+            "    COUNT(CASE WHEN t.total_bookings = 1 THEN 1 END) AS new_renters, " +
+            "    COUNT(CASE WHEN t.total_bookings > 1 THEN 1 END) AS old_renters " +
+            "FROM ( " +
+            "    SELECT renter_id, SUM(rental_cost) AS monthly_revenue " +
+            "    FROM booking " +
+            "    WHERE MONTH(rental_start_date) = ? " +
+            "      AND YEAR(rental_start_date) = ? " +
+            "    GROUP BY renter_id " +
+            ") m " +
+            "JOIN ( " +
+            "    SELECT renter_id, COUNT(booking_id) AS total_bookings " +
+            "    FROM booking " +
+            "    GROUP BY renter_id " +
+            ") t ON m.renter_id = t.renter_id";
 
         try (
             Connection c = getConnection();
-            PreparedStatement s = c.prepareStatement(query);
+            PreparedStatement s = c.prepareStatement(query)
         ) {
             s.setInt(1, month);
-            s.setInt(2, month);
+            s.setInt(2, year);
 
-            ResultSet rs = s.executeQuery();
-            while (rs.next()) {
-                rows.add(new Object[] {
-                    rs.getBigDecimal("gross_revenue"),
-                    rs.getInt("new_renters"),
-                    rs.getInt("old_renters")
-                });
+            try (ResultSet rs = s.executeQuery()) {
+                while (rs.next()) {
+                    BigDecimal gross = rs.getBigDecimal("gross_revenue");
+                    rows.add(new Object[] {
+                        gross != null ? gross : BigDecimal.ZERO,
+                        rs.getInt("new_renters"),
+                        rs.getInt("old_renters")
+                    });
+                }
             }
         }
         return rows;
     }
+
 
     public List<Object[]> getMonthlyVehicleDemandReport(int month, int year) throws SQLException {
         List<Object[]> rows = new ArrayList<>();

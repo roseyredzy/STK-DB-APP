@@ -109,22 +109,22 @@ public class ReportView extends BaseView {
             return;
         }
 
-        String divider = 
-        "+----------------+---------------+---------------+";
+        String divider = "+----------------+-------------+-------------+";
 
         System.out.println(divider);
-        System.out.printf("| Gross Earnings | Old Renters | New Renters |\n");
+        System.out.printf("| %-14s | %-11s | %-11s |%n", "Gross Earnings", "Old Renters", "New Renters");
         System.out.println(divider);
 
         for (Object[] r : rows) {
             System.out.printf(
-                "| %,14.2fs | %-11s | %-11s |\n",
-                // "| %-12s | %-14s | %-6s |\n",
+                "| %,14.2f | %-11d | %-11d |%n",
                 (BigDecimal) r[0],
-                (int) r[1],
-                (int) r[2]
+                (int) r[1], // old_renters
+                (int) r[2]  // new_renters
             );
         }
+
+        System.out.println(divider);
     }
 
     public void monthlyVehicleDemandReport(List<Object[]> rows, int year, int month) {
