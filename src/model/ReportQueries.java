@@ -76,6 +76,7 @@ public class ReportQueries {
         return rows;
     }
 
+<<<<<<< Updated upstream
 
     public List<Object[]> getRenterActivityReport(int year, int month) throws SQLException {
         List<Object[]> rows = new ArrayList<>();
@@ -108,6 +109,30 @@ public class ReportQueries {
                         rs.getBigDecimal("total_fees")
                     });
                 }
+=======
+    public List<Object[]> getMonthlySalesReport(int month, int year) throws SQLException {
+        List<Object[]> rows = new ArrayList<>();
+
+        String query = 
+        "SELECT SUM(b.rental_cost) AS gross_revenue, COUNT(CASE WHEN COUNT(b.renter_id) > 1 THEN 1 ELSE 0 END AS new_renters, COUNT(CASE WHEN COUNT(b.renter_id) == 1 THEN 1 ELSE 0 END AS old_renters) " +
+        "FROM booking b " +
+        "WHERE MONTH(b.start_date)=? AND YEAR(b.start_date)=?";
+
+        try (
+            Connection c = getConnection();
+            PreparedStatement s = c.prepareStatement(query);
+        ) {
+            s.setInt(1, month);
+            s.setInt(2, month);
+
+            ResultSet rs = s.executeQuery();
+            while (rs.next()) {
+                rows.add(new Object[] {
+                    rs.getBigDecimal("gross_revenue"),
+                    rs.getInt("new_renters"),
+                    rs.getInt("old_renters")
+                });
+>>>>>>> Stashed changes
             }
         }
         return rows;
