@@ -72,6 +72,7 @@ public class MaintenanceMenu extends BaseView {
     }
 
 
+    // public void displayAllMaintenance() {
     public void displayAllMaintenance(List<Maintenace> maintenaces) {
         System.out.println("\n--- Maintenance Log Directory ---");
         if (maintenaces == null || maintenaces.isEmpty()) {
@@ -79,18 +80,18 @@ public class MaintenanceMenu extends BaseView {
             return;
         }
 
-        String divider = "+------+--------------+----------+--------------+--------------+--------------+";
+        String divider = "+--------+------------+------------------+-----------------------+--------------+--------------+";
         System.out.println(divider);
         System.out.printf(
-            "| %-4s | %-12s | %-8s | %-12s | %-12s | %-12s |%n",
-            "Log ID", "Vehicle ID", "Maintenance Date", "Next Maintenance Date", "Type", "Cost (PHP)"
+            "| Log ID | Vehicle ID | Maintenance Date | Next Maintenance Date | Type         | Cost         |\n",
+            "Log ID", "", "", "", "Type", ""
         );
         System.out.println(divider);
 
         for (Maintenace m : maintenaces) {
             System.out.printf(
-                "| %-4d | %-12s | %-8d | %-12s | %-12s | %,12.2f |%n",
-                m.getLog_id(), m.getVehicle_id(), m.getMaintenance_date(), m.getNext_maintenance(), m.getMaintenance_type(), m.getService_cost()
+                "| %5s | %10s | %17s | %21s | %-12s | %12.2f |\n",
+                m.getLog_id(), m.getVehicle_id(), m.getMaintenance_date(), m.getNext_maintenance(), m.getMaintenance_type(), m.getService_cost().doubleValue()
             );
         }
 

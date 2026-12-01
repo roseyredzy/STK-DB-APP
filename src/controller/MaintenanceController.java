@@ -75,7 +75,7 @@ public class MaintenanceController {
             int choice = mMenu.promptUpdateChoices();
             switch (choice) {
                 case 1:
-                    int vehicle_id = mMenu.promptID();
+                    int vehicle_id = mMenu.promptID("update");
                     if(!mQueries.check_vehicle(vehicle_id)) {
                         mMenu.showMsg("ERROR", "Vehicle ID does not exist.");
                         return ;
@@ -132,13 +132,15 @@ public class MaintenanceController {
     }
 
     private void showAllMaintenance() {
-        try {
-            List<Maintenace> vehicles = mQueries.select_all();
-            mMenu.displayAllMaintenance(vehicles);
-        }
-        catch (SQLException e) {
-            mMenu.showMsg("ERROR", e.getMessage());
-        }
+        mMenu.displayAllMaintenance();
+
+        // try {
+        //     List<Maintenace> vehicles = mQueries.select_all();
+        //     mMenu.displayAllMaintenance(vehicles);
+        // }
+        // catch (SQLException e) {
+        //     mMenu.showMsg("ERROR", e.getMessage());
+        // }
     }
 
     private void addMaintenance() {
