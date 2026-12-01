@@ -44,12 +44,12 @@ public class ReportQueries {
 
         String query =
             "SELECT v.vehicle_id, v.vehicle_type, v.license_plate, v.vehicle_status, " +
-            "m.maintenace_type, m.maintenance_date, m.next_maintenance, m.service_cost " +
+            "m.maintenace_type, m.maintenance_date, m.next_maintenance, m.cost " +
             "FROM vehicle v " +
             "INNER JOIN maintenance_log m ON v.vehicle_id = m.vehicle_id " +
             "INNER JOIN ( " +
             "SELECT vehicle_id, MAX(log_id) AS latest_log_id " +
-            "FROM maintenance_log " +
+            "FROM maintenance " +
             "GROUP BY vehicle_id " +
             ") latest ON m.log_id = latest.latest_log_id " +
             "WHERE m.next_maintenance BETWEEN CURDATE() AND DATE_ADD(CURDATE(), INTERVAL 6 MONTH) " +
@@ -75,8 +75,6 @@ public class ReportQueries {
         }
         return rows;
     }
-
-<<<<<<< Updated upstream
 
     public List<Object[]> getRenterActivityReport(int year, int month) throws SQLException {
         List<Object[]> rows = new ArrayList<>();
@@ -109,7 +107,11 @@ public class ReportQueries {
                         rs.getBigDecimal("total_fees")
                     });
                 }
-=======
+            }
+        }
+        return rows;
+    }
+
     public List<Object[]> getMonthlySalesReport(int month, int year) throws SQLException {
         List<Object[]> rows = new ArrayList<>();
 
@@ -132,7 +134,6 @@ public class ReportQueries {
                     rs.getInt("new_renters"),
                     rs.getInt("old_renters")
                 });
->>>>>>> Stashed changes
             }
         }
         return rows;

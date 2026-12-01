@@ -20,7 +20,8 @@ public class ReportController {
         while (running) {
             int choice = rMenu.show_menu();
             switch (choice) {
-                case 2: maintenanceReport(); break;
+                case 1: maintenanceReport(); break;
+                case 2: break;
                 case 3: break;
                 case 4: renterActivityReport(); break; 
                 case 0:
@@ -42,7 +43,7 @@ public class ReportController {
             rMenu.showMsg("ERROR", e.getMessage());
         }
     }
-
+    
     private void renterActivityReport() {
 
         int year = rMenu.promptYear();
