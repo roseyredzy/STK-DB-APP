@@ -176,7 +176,12 @@ public class BookingController {
                 bMenu.showMsg("Delete cancelled.");
             }
         } catch (SQLException e) {
-            bMenu.showMsg("ERROR", e.getMessage());
+           if (e.getErrorCode() == 1451) {
+                bMenu.showMsg("ERROR", "Cannot delete: This record is still referenced by existing bookings or maintenance logs.");
+            }
+            else {
+                bMenu.showMsg("ERROR", e.getMessage());
+            }
         }
     }
 }

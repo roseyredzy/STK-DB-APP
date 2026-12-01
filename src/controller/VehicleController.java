@@ -26,8 +26,9 @@ public class VehicleController {
                 case 1: addVehicle(); break;
                 case 2: showAllVehicles(); break;
                 case 3: showVehicle(); break;
-                case 4: updateVehicle(); break;
-                case 5: deleteVehicle(); break;
+                case 4: showByStatus(); break;
+                case 5: updateVehicle(); break;
+                case 6: deleteVehicle(); break;
                 case 0:
                     running = false;
                     vMenu.showMsg("Exiting Vehicle Record Management.");
@@ -183,6 +184,26 @@ public class VehicleController {
                 }
             } else {
                 vMenu.showMsg("Delete cancelled.");
+            }
+        }
+        catch (SQLException e) {
+            if (e.getErrorCode() == 1451) {
+                vMenu.showMsg("ERROR", "Cannot delete: This record is still referenced by existing bookings or maintenance logs.");
+            }
+            else {
+                vMenu.showMsg("ERROR", e.getMessage());
+            }
+        }
+    }
+
+    private void showByStatus() {
+        String status = vMenu.promptStatus();
+        try {
+            List<Vehicle> filteredVehicles = vQuerier.getByStatus(status);
+            if (filteredVehicles.isEmpty()) {
+                vMenu.showMsg("ERROR", "No vehicles found with status: " + status);
+            } else {
+                vMenu.displayAllVehicles(filteredVehicles);
             }
         }
         catch (SQLException e) {

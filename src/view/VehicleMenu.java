@@ -12,8 +12,9 @@ public class VehicleMenu extends BaseView {
         System.out.println("[1] Add New Vehicle");
         System.out.println("[2] View All Vehicles");
         System.out.println("[3] Find Vehicle by ID");
-        System.out.println("[4] Update Vehicle");
-        System.out.println("[5] Delete Vehicle");
+        System.out.println("[4] View Vehicle by Status");
+        System.out.println("[5] Update Vehicle");
+        System.out.println("[6] Delete Vehicle");
         System.out.println("[0] Back / Exit");
         return promptInt("Select an option: ");
     }
@@ -97,17 +98,17 @@ public class VehicleMenu extends BaseView {
             return;
         }
 
-        String divider = "+------+--------------+----------+--------------+--------------+--------------+";
+        String divider = "+------+--------------+----------+--------------+-------------------+--------------+";
         System.out.println(divider);
         System.out.printf(
-            "| %-4s | %-12s | %-8s | %-12s | %-12s | %-12s |%n",
+            "| %-4s | %-12s | %-8s | %-12s | %-17s | %-12s |%n",
             "ID", "Type", "Capacity", "Plate", "Status", "Rate (PHP)"
         );
         System.out.println(divider);
 
         for (Vehicle v : vehicles) {
             System.out.printf(
-                "| %-4d | %-12s | %-8d | %-12s | %-12s | %,12.2f |%n",
+                "| %-4d | %-12s | %-8d | %-12s | %-17s | %,12.2f |%n",
                 v.get_id(), v.get_type(), v.get_capacity(),
                 v.get_license_plate(), v.get_status(), v.get_rate()
             );

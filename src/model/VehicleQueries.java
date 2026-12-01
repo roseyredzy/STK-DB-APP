@@ -163,4 +163,24 @@ public class VehicleQueries {
             return s.executeUpdate() > 0;
         }
     }
+
+    public List<Vehicle> getByStatus(String status) throws SQLException {
+        List<Vehicle> vehicles = new ArrayList<>();
+        String query = 
+            "SELECT vehicle_id, vehicle_type, capacity, license_plate, vehicle_status, rate " +
+            "FROM vehicle WHERE vehicle_status = ?";
+
+        try (
+            Connection c = getConnection();
+            PreparedStatement s = c.prepareStatement(query)
+        ) {
+            s.setString(1, status);
+            try (ResultSet rs = s.executeQuery()) {
+                while (rs.next()) {
+                    vehicles.add(toVehicle(rs));
+                }
+            }
+        }
+        return vehicles;
+    }
 }
