@@ -64,9 +64,3 @@ VALUES
     ('Van',        15, 'MNL2345', 'Available',            5200.00),
     ('Van',        10, 'OLD1001', 'Decommissioned',    3800.00);
 
-INSERT INTO renter
-    (renter_name, email, contact_number, payment_type, license_number, license_type)
-VALUES
-    ('Juan Dela Cruz', 'juan@email.com',  '09171234567', 'Cash',        'N01-23-456789', 'Professional'),
-    ('Maria Santos',   'maria@email.com', '09181234567', 'GCash',       'N02-34-567890', 'Non-Professional'),
-    ('Pedro Reyes',    'pedro@email.com', '09191234567', 'Credit Card', 'N03-45-678901', 'Non-Professional');
