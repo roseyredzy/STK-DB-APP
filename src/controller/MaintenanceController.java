@@ -139,8 +139,6 @@ public class MaintenanceController {
         catch (SQLException e) {
             mMenu.showMsg("ERROR", e.getMessage());
         }
-
-        throw new UnsupportedOperationException("Unimplemented method 'showAllMaintenance'");
     }
 
     private void addMaintenance() {
